@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enroll Course - LearNova</title>
+    <link rel="stylesheet" href="../../public/modern-theme.css">
+    <link rel="stylesheet" href="../../public/dashboard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="../../public/darkmode.js"></script>
+    <style>
+        .page-header {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: white;
+            padding: 3rem 1.5rem;
+            margin-bottom: 2rem;
+            border-radius: 0 0 24px 24px;
+        }
+
+        .page-header-content {
+            max-width: 1280px;
+            margin: 0 auto;
+        }
+
+        .page-header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.75rem;
+            color: white;
+        }
+
+        .page-header p {
+            font-size: 1.125rem;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .search-section {
+            background: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        }
+
+        .search-bar {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .search-input-wrapper {
+            flex: 1;
+            position: relative;
+        }
+
+        .search-input-wrapper i {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #9ca3af;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 0.875rem 1rem 0.875rem 2.75rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .filter-dropdown {
+            padding: 0.875rem 1.25rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            font-size: 1rem;
+            background: white;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .filter-dropdown:focus {
+            outline: none;
+            border-color: #3b82f6;
+        }
+
+        .subjects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .subject-card-enroll {
+            background: white;
+            border-radius: 16px;
+            padding: 1.75rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .subject-card-enroll::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #3b82f6, #2563eb);
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .subject-card-enroll:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.12);
+            border-color: #3b82f6;
+        }
+
+        .subject-card-enroll:hover::before {
+            transform: scaleX(1);
+        }
+
+        .subject-header-enroll {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .subject-icon-enroll {
+            width: 64px;
+            height: 64px;
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.75rem;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .subject-info-enroll h3 {
+            font-size: 1.25rem;
+            margin-bottom: 0.5rem;
+            color: #1f2937;
+        }
+
+        .instructor-info {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #6b7280;
+            font-size: 0.875rem;
+        }
+
+        .instructor-avatar {
+            width: 24px;
+            height: 24px;
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            color: white;
+            font-weight: 600;
+        }
+
+        .subject-description-enroll {
+            color: #4b5563;
+            line-height: 1.6;
+            margin-bottom: 1.25rem;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .subject-footer-enroll {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 1rem;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .enrollment-info {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #6b7280;
+            font-size: 0.875rem;
+        }
+
+        .enrollment-count {
+            font-weight: 600;
+            color: #3b82f6;
+        }
+
+        .btn-enroll-now {
+            padding: 0.625rem 1.5rem;
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9375rem;
+        }
+
+        .btn-enroll-now:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 16px rgba(59, 130, 246, 0.3);
+        }
+
+        .btn-enrolled {
+            padding: 0.625rem 1.5rem;
+            background: #e5e7eb;
+            color: #6b7280;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: not-allowed;
+            font-size: 0.9375rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+        }
+
+        .empty-state-icon {
+            font-size: 4rem;
+            color: #d1d5db;
+            margin-bottom: 1rem;
+        }
+
+        .empty-state h3 {
+            font-size: 1.5rem;
+            color: #4b5563;
+            margin-bottom: 0.5rem;
+        }
+
+        .empty-state p {
+            color: #6b7280;
+        }
+
+        .stats-banner {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-item {
+            background: white;
+            padding: 1.25rem;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        }
+
+        .stat-item-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #3b82f6;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-item-label {
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+
+        @media (max-width: 768px) {
+            .page-header h1 {
+                font-size: 2rem;
+            }
+
+            .search-bar {
+                flex-direction: column;
+            }
+
+            .subjects-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+<!-- Navigation -->
+<nav class="navbar">
+    <div class="nav-brand">
+        <i class="fas fa-graduation-cap"></i>
+        <span>LearNova</span>
+    </div>
+    <div class="nav-links">
+        <a href="student_home.html">Dashboard</a>
+        <a href="enroll_course.html" class="active">Enroll</a>
+        <a href="my_results.html">Results</a>
+        <button class="btn btn-danger btn-sm" onclick="openLogoutModal()">
+            <i class="fas fa-sign-out-alt"></i> Logout
+        </button>
+    </div>
+</nav>
+
+<!-- Page Header -->
+<div class="page-header">
+    <div class="page-header-content">
+        <h1><i class="fas fa-graduation-cap"></i> Enroll in New Courses</h1>
+        <p>Discover and join subjects to expand your learning journey</p>
+    </div>
+</div>
+
+<!-- Main Content -->
+<div class="container">
+    <!-- Statistics Banner -->
+    <div class="stats-banner">
+        <div class="stat-item">
+            <div class="stat-item-value" id="totalSubjects">0</div>
+            <div class="stat-item-label">Available Subjects</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-item-value" id="enrolledSubjects">0</div>
+            <div class="stat-item-label">Your Enrollments</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-item-value" id="instructorCount">0</div>
+            <div class="stat-item-label">Active Instructors</div>
+        </div>
+    </div>
+
+    <!-- Search and Filter -->
+    <div class="search-section">
+        <div class="search-bar">
+            <div class="search-input-wrapper">
+                <i class="fas fa-search"></i>
+                <input
+                        type="text"
+                        class="search-input"
+                        id="searchInput"
+                        placeholder="Search subjects by name, instructor, or description..."
+                        oninput="filterSubjects()"
+                >
+            </div>
+            <select class="filter-dropdown" id="sortFilter" onchange="filterSubjects()">
+                <option value="newest">Newest First</option>
+                <option value="oldest">Oldest First</option>
+                <option value="name">Name (A-Z)</option>
+                <option value="popular">Most Popular</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Subjects Grid -->
+    <div class="subjects-grid" id="subjectsGrid">
+        <!-- Subjects loaded dynamically -->
+    </div>
+
+    <!-- Empty State -->
+    <div class="empty-state" id="emptyState" style="display: none;">
+        <div class="empty-state-icon">
+            <i class="fas fa-inbox"></i>
+        </div>
+        <h3>No subjects found</h3>
+        <p>Try adjusting your search or filters</p>
+    </div>
+</div>
+
+<!-- Logout Modal -->
+<div id="logoutModal" class="modal">
+    <div class="modal-content">
+        <h3>Confirm Logout</h3>
+        <p>Are you sure you want to log out?</p>
+        <div class="modal-actions">
+            <button class="btn btn-secondary" onclick="closeLogoutModal()">Cancel</button>
+            <button class="btn btn-danger" onclick="confirmLogout()">Logout</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let allSubjects = [];
+    let enrolledSubjectIds = [];
+
+    // Get user data from localStorage
+    const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
+    const studentUsername = currentUser.username;
+
+    // Check authentication
+    if (!studentUsername || currentUser.actor !== 'student') {
+        alert('Please log in as a student');
+        window.location.href = '../index.html';
+    }
+
+    // Load data on page load
+    document.addEventListener('DOMContentLoaded', async () => {
+        await loadEnrolledSubjects();
+        await loadAllSubjects();
+        updateStatistics();
+    });
+
+    // Load enrolled subjects
+    async function loadEnrolledSubjects() {
+        try {
+            const response = await fetch(`/api/enrolled_subjects/${studentUsername}`);
+            const enrolled = await response.json();
+            enrolledSubjectIds = enrolled.map(s => s.subject_id);
+        } catch (err) {
+            console.error('Error loading enrolled subjects:', err);
+        }
+    }
+
+    // Load all subjects
+    async function loadAllSubjects() {
+        try {
+            const response = await fetch('/api/all_subjects');
+            allSubjects = await response.json();
+            displaySubjects(allSubjects);
+        } catch (err) {
+            console.error('Error loading subjects:', err);
+            showEmptyState();
+        }
+    }
+
+    // Display subjects
+    function displaySubjects(subjects) {
+        const grid = document.getElementById('subjectsGrid');
+        const emptyState = document.getElementById('emptyState');
+
+        if (subjects.length === 0) {
+            grid.innerHTML = '';
+            emptyState.style.display = 'block';
+            return;
+        }
+
+        emptyState.style.display = 'none';
+        grid.innerHTML = subjects.map(subject => {
+            const isEnrolled = enrolledSubjectIds.includes(subject.subject_id);
+            const instructorInitial = subject.instructor ? subject.instructor[0].toUpperCase() : 'I';
+
+            return `
+          <div class="subject-card-enroll" data-subject-id="${subject.subject_id}">
+            <div class="subject-header-enroll">
+              <div class="subject-icon-enroll">
+                <i class="fas fa-book"></i>
+              </div>
+              <div class="subject-info-enroll">
+                <h3>${escapeHtml(subject.subject_name)}</h3>
+                <div class="instructor-info">
+                  <div class="instructor-avatar">${instructorInitial}</div>
+                  <span>${escapeHtml(subject.instructor || 'Unknown')}</span>
+                </div>
+              </div>
+            </div>
+            <p class="subject-description-enroll">${escapeHtml(subject.description || 'No description available')}</p>
+            <div class="subject-footer-enroll">
+              <div class="enrollment-info">
+                <i class="fas fa-users"></i>
+                <span class="enrollment-count">${subject.enrollment_count || 0}</span>
+                <span>students</span>
+              </div>
+              ${isEnrolled ?
+                `<button class="btn-enrolled" disabled>
+                  <i class="fas fa-check"></i> Enrolled
+                </button>` :
+                `<button class="btn-enroll-now" onclick="enrollInSubject(${subject.subject_id}, '${escapeHtml(subject.instructor)}')">
+                  <i class="fas fa-plus"></i> Enroll Now
+                </button>`
+            }
+            </div>
+          </div>
+        `;
+        }).join('');
+    }
+
+    // Filter subjects
+    function filterSubjects() {
+        const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+        const sortBy = document.getElementById('sortFilter').value;
+
+        let filtered = allSubjects.filter(subject => {
+            const name = (subject.subject_name || '').toLowerCase();
+            const instructor = (subject.instructor || '').toLowerCase();
+            const description = (subject.description || '').toLowerCase();
+            return name.includes(searchTerm) || instructor.includes(searchTerm) || description.includes(searchTerm);
+        });
+
+        // Sort
+        switch(sortBy) {
+            case 'newest':
+                filtered.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+                break;
+            case 'oldest':
+                filtered.sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+                break;
+            case 'name':
+                filtered.sort((a, b) => a.subject_name.localeCompare(b.subject_name));
+                break;
+            case 'popular':
+                filtered.sort((a, b) => (b.enrollment_count || 0) - (a.enrollment_count || 0));
+                break;
+        }
+
+        displaySubjects(filtered);
+    }
+
+    // Enroll in subject
+    async function enrollInSubject(subjectId, instructorUsername) {
+        if (!confirm('Are you sure you want to enroll in this subject?')) return;
+
+        try {
+            const response = await fetch('/api/enroll', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    student_username: studentUsername,
+                    subject_id: subjectId,
+                    instructor_username: instructorUsername
+                })
+            });
+
+            const data = await response.json();
+
+            if (data.success || response.ok) {
+                alert('Successfully enrolled! 🎉');
+                enrolledSubjectIds.push(subjectId);
+                displaySubjects(allSubjects);
+                updateStatistics();
+            } else {
+                alert(data.error || 'Failed to enroll in subject');
+            }
+        } catch (err) {
+            console.error('Error enrolling:', err);
+            alert('An error occurred while enrolling');
+        }
+    }
+
+    // Update statistics
+    function updateStatistics() {
+        document.getElementById('totalSubjects').textContent = allSubjects.length;
+        document.getElementById('enrolledSubjects').textContent = enrolledSubjectIds.length;
+        const uniqueInstructors = new Set(allSubjects.map(s => s.instructor)).size;
+        document.getElementById('instructorCount').textContent = uniqueInstructors;
+    }
+
+    // Show empty state
+    function showEmptyState() {
+        document.getElementById('subjectsGrid').innerHTML = '';
+        document.getElementById('emptyState').style.display = 'block';
+    }
+
+    // Utility function
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    // Logout functions
+    function openLogoutModal() {
+        document.getElementById('logoutModal').style.display = 'flex';
+    }
+
+    function closeLogoutModal() {
+        document.getElementById('logoutModal').style.display = 'none';
+    }
+
+    function confirmLogout() {
+        localStorage.removeItem('currentUser');
+        window.location.href = '../index.html';
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - LearNova</title>
+    <link rel="stylesheet" href="../../public/modern-theme.css">
+    <link rel="stylesheet" href="../../public/dashboard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="../../public/darkmode.js"></script>
+    <style>
+        .page-header {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: white;
+            padding: 3rem 1.5rem;
+            margin-bottom: 2rem;
+            border-radius: 0 0 24px 24px;
+        }
+
+        .page-header-content {
+            max-width: 1280px;
+            margin: 0 auto;
+        }
+
+        .page-header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.75rem;
+            color: white;
+        }
+
+        .page-header p {
+            font-size: 1.125rem;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .settings-container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .settings-section {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        [data-theme="dark"] .settings-section {
+            background: var(--bg-secondary);
+            border-color: rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+        }
+
+        .settings-section:hover {
+            border-color: #3b82f6;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.1);
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #f3f4f6;
+        }
+
+        .section-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            color: white;
+        }
+
+        .section-header h2 {
+            font-size: 1.5rem;
+            color: #1f2937;
+            margin: 0;
+        }
+
+        .profile-view {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        .profile-avatar-section {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            padding: 1.5rem;
+            background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+            border-radius: 12px;
+        }
+
+        .profile-avatar {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            color: white;
+            font-weight: 700;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+
+        .profile-avatar-info h3 {
+            font-size: 1.5rem;
+            margin: 0 0 0.5rem 0;
+            color: #1e40af;
+        }
+
+        .profile-avatar-info p {
+            margin: 0;
+            color: #2563eb;
+            font-size: 0.9375rem;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.25rem;
+        }
+
+        .info-item {
+            padding: 1rem;
+            background: #f9fafb;
+            border-radius: 10px;
+            border-left: 4px solid #3b82f6;
+        }
+
+        [data-theme="dark"] .info-item {
+            background: var(--bg-tertiary);
+        }
+
+        .info-label {
+            font-size: 0.875rem;
+            color: #6b7280;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .info-value {
+            font-size: 1.125rem;
+            color: #1f2937;
+            font-weight: 600;
+        }
+
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.25rem;
+            background: #f9fafb;
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            transition: all 0.2s ease;
+        }
+
+        [data-theme="dark"] .setting-item {
+            background: var(--bg-tertiary);
+        }
+
+        .setting-item:hover {
+            background: #f3f4f6;
+        }
+
+        .setting-info h4 {
+            font-size: 1.0625rem;
+            margin: 0 0 0.375rem 0;
+            color: #1f2937;
+        }
+
+        .setting-info p {
+            margin: 0;
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 56px;
+            height: 30px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #d1d5db;
+            transition: 0.3s;
+            border-radius: 30px;
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 22px;
+            width: 22px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: 0.3s;
+            border-radius: 50%;
+        }
+
+        .toggle-switch input:checked + .toggle-slider {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+        }
+
+        .toggle-switch input:checked + .toggle-slider:before {
+            transform: translateX(26px);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-settings {
+            padding: 0.875rem 1.75rem;
+            border-radius: 12px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary-settings {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: white;
+        }
+
+        .btn-primary-settings:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(59, 130, 246, 0.3);
+        }
+
+        .btn-secondary-settings {
+            background: #f3f4f6;
+            color: #4b5563;
+        }
+
+        .btn-secondary-settings:hover {
+            background: #e5e7eb;
+        }
+
+        .btn-danger-settings {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-danger-settings:hover {
+            background: #dc2626;
+            box-shadow: 0 8px 16px rgba(239, 68, 68, 0.3);
+        }
+
+        .stats-quick-view {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .stat-box {
+            text-align: center;
+            padding: 1.25rem;
+            background: white;
+            border-radius: 12px;
+            border: 2px solid #bfdbfe;
+        }
+
+        [data-theme="dark"] .stat-box {
+            background: var(--bg-tertiary);
+            border-color: var(--primary-700);
+        }
+
+        .stat-box-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #3b82f6;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-box-label {
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+
+        .danger-zone {
+            border: 2px solid #fecaca;
+            background: #fef2f2;
+        }
+
+        .danger-zone .section-icon {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 16px;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-content h3 {
+            margin: 0 0 0.5rem 0;
+            color: #1f2937;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .modal-content p {
+            margin: 0 0 1.5rem 0;
+            color: #6b7280;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+            margin-top: 1.5rem;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 1rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+
+        .btn-secondary {
+            background: #f3f4f6;
+            color: #4b5563;
+        }
+
+        .btn-secondary:hover {
+            background: #e5e7eb;
+        }
+
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        .btn-sm {
+            padding: 0.5rem 1rem;
+            font-size: 0.875rem;
+        }
+
+        @media (max-width: 768px) {
+            .page-header h1 {
+                font-size: 2rem;
+            }
+
+            .settings-section {
+                padding: 1.5rem;
+            }
+
+            .profile-avatar-section {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .btn-settings {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+<!-- Navigation -->
+<nav class="navbar">
+    <div class="nav-brand">
+        <i class="fas fa-graduation-cap"></i>
+        <span>LearNova</span>
+    </div>
+    <div class="nav-links">
+        <a href="student_home.html">Dashboard</a>
+        <a href="enroll_course.html">Enroll</a>
+        <a href="my_results.html">Results</a>
+        <a href="student_settings.html" class="active">Settings</a>
+        <button class="btn btn-danger btn-sm" onclick="openLogoutModal()">
+            <i class="fas fa-sign-out-alt"></i> Logout
+        </button>
+    </div>
+</nav>
+
+<!-- Page Header -->
+<div class="page-header">
+    <div class="page-header-content">
+        <h1><i class="fas fa-cog"></i> Account Settings</h1>
+        <p>Manage your profile, preferences, and account settings</p>
+    </div>
+</div>
+
+<!-- Main Content -->
+<div class="container">
+    <div class="settings-container">
+
+        <!-- Profile Information -->
+        <div class="settings-section">
+            <div class="section-header">
+                <div class="section-icon">
+                    <i class="fas fa-user"></i>
+                </div>
+                <h2>Profile Information</h2>
+            </div>
+
+            <div class="profile-view">
+                <div class="profile-avatar-section">
+                    <div class="profile-avatar" id="profileAvatar">S</div>
+                    <div class="profile-avatar-info">
+                        <h3 id="profileName">Student Name</h3>
+                        <p id="profileUsername">@username</p>
+                    </div>
+                </div>
+
+                <div class="info-grid">
+                    <div class="info-item">
+                        <div class="info-label">Full Name</div>
+                        <div class="info-value" id="displayName">Loading...</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Username</div>
+                        <div class="info-value" id="displayUsername">Loading...</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Section</div>
+                        <div class="info-value" id="displaySection">Loading...</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Account Type</div>
+                        <div class="info-value">Student</div>
+                    </div>
+                </div>
+
+                <!-- Quick Stats -->
+                <div class="stats-quick-view">
+                    <div class="stat-box">
+                        <div class="stat-box-value" id="statEnrolled">0</div>
+                        <div class="stat-box-label">Enrolled</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-box-value" id="statQuizzes">0</div>
+                        <div class="stat-box-label">Quizzes</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-box-value" id="statAverage">0%</div>
+                        <div class="stat-box-label">Average</div>
+                    </div>
+                </div>
+
+                <div class="action-buttons">
+                    <button class="btn-settings btn-primary-settings" onclick="alert('Profile edit feature coming soon!')">
+                        <i class="fas fa-edit"></i> Edit Profile
+                    </button>
+                    <button class="btn-settings btn-secondary-settings" onclick="window.location.href='student_home.html'">
+                        <i class="fas fa-arrow-left"></i> Back to Dashboard
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notification Settings -->
+        <div class="settings-section">
+            <div class="section-header">
+                <div class="section-icon">
+                    <i class="fas fa-bell"></i>
+                </div>
+                <h2>Notifications</h2>
+            </div>
+
+            <div class="setting-item">
+                <div class="setting-info">
+                    <h4>Quiz Reminders</h4>
+                    <p>Get notified about upcoming quiz deadlines</p>
+                </div>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="quizReminders" onchange="savePreference('quiz_reminders', this.checked)" checked>
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+
+            <div class="setting-item">
+                <div class="setting-info">
+                    <h4>Result Notifications</h4>
+                    <p>Receive alerts when quiz results are available</p>
+                </div>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="resultNotifications" onchange="savePreference('result_notifications', this.checked)" checked>
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+
+            <div class="setting-item">
+                <div class="setting-info">
+                    <h4>New Course Alerts</h4>
+                    <p>Be informed when new courses are available</p>
+                </div>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="newCourseAlerts" onchange="savePreference('new_course_alerts', this.checked)">
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+        </div>
+
+        <!-- Privacy Settings -->
+        <div class="settings-section">
+            <div class="section-header">
+                <div class="section-icon">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <h2>Privacy & Security</h2>
+            </div>
+
+            <div class="setting-item">
+                <div class="setting-info">
+                    <h4>Profile Visibility</h4>
+                    <p>Make your profile visible to other students</p>
+                </div>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="profileVisibility" onchange="savePreference('profile_visibility', this.checked)" checked>
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn-settings btn-primary-settings" onclick="openChangePasswordModal()">
+                    <i class="fas fa-key"></i> Change Password
+                </button>
+            </div>
+        </div>
+
+        <!-- Preferences -->
+        <div class="settings-section">
+            <div class="section-header">
+                <div class="section-icon">
+                    <i class="fas fa-palette"></i>
+                </div>
+                <h2>Preferences</h2>
+            </div>
+
+            <div class="setting-item">
+                <div class="setting-info">
+                    <h4>Dark Mode</h4>
+                    <p>Switch to dark theme for better visibility</p>
+                </div>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="darkMode" onchange="savePreference('dark_mode', this.checked)">
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+
+            <div class="setting-item">
+                <div class="setting-info">
+                    <h4>Auto-save Progress</h4>
+                    <p>Automatically save quiz progress while taking tests</p>
+                </div>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="autoSaveProgress" onchange="savePreference('auto_save_progress', this.checked)" checked>
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+        </div>
+
+        <!-- Danger Zone -->
+        <div class="settings-section danger-zone">
+            <div class="section-header">
+                <div class="section-icon">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <h2>Danger Zone</h2>
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn-settings btn-danger-settings" onclick="confirmDeleteAccount()">
+                    <i class="fas fa-trash-alt"></i> Delete Account
+                </button>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- Change Password Modal -->
+<div id="changePasswordModal" class="modal">
+    <div class="modal-content">
+        <h3><i class="fas fa-key"></i> Change Password</h3>
+        <p>Enter your current password and choose a new one</p>
+
+        <div style="margin: 1.5rem 0;">
+            <div style="margin-bottom: 1rem;">
+                <label style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: #374151;">
+                    Current Password
+                </label>
+                <input
+                        type="password"
+                        id="currentPassword"
+                        placeholder="Enter current password"
+                        style="width: 100%; padding: 0.75rem; border: 2px solid #e5e7eb; border-radius: 8px; font-size: 1rem;"
+                >
+            </div>
+
+            <div style="margin-bottom: 1rem;">
+                <label style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: #374151;">
+                    New Password
+                </label>
+                <input
+                        type="password"
+                        id="newPassword"
+                        placeholder="Enter new password"
+                        style="width: 100%; padding: 0.75rem; border: 2px solid #e5e7eb; border-radius: 8px; font-size: 1rem;"
+                >
+                <small style="color: #6b7280; font-size: 0.875rem;">
+                    Password must be at least 6 characters
+                </small>
+            </div>
+
+            <div style="margin-bottom: 1rem;">
+                <label style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: #374151;">
+                    Confirm New Password
+                </label>
+                <input
+                        type="password"
+                        id="confirmPassword"
+                        placeholder="Confirm new password"
+                        style="width: 100%; padding: 0.75rem; border: 2px solid #e5e7eb; border-radius: 8px; font-size: 1rem;"
+                >
+            </div>
+
+            <div id="passwordError" style="display: none; padding: 0.75rem; background: #fee2e2; color: #dc2626; border-radius: 8px; margin-bottom: 1rem;">
+            </div>
+
+            <div id="passwordSuccess" style="display: none; padding: 0.75rem; background: #d1fae5; color: #065f46; border-radius: 8px; margin-bottom: 1rem;">
+            </div>
+        </div>
+
+        <div class="modal-actions">
+            <button class="btn btn-secondary" onclick="closeChangePasswordModal()">Cancel</button>
+            <button class="btn btn-primary" onclick="submitPasswordChange()">
+                <i class="fas fa-check"></i> Change Password
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Logout Modal -->
+<div id="logoutModal" class="modal">
+    <div class="modal-content">
+        <h3>Confirm Logout</h3>
+        <p>Are you sure you want to log out?</p>
+        <div class="modal-actions">
+            <button class="btn btn-secondary" onclick="closeLogoutModal()">Cancel</button>
+            <button class="btn btn-danger" onclick="confirmLogout()">Logout</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Get user data from localStorage
+    const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
+    const studentUsername = currentUser.username;
+    const studentName = currentUser.name;
+    const studentSection = currentUser.section;
+
+    // Check authentication
+    if (!studentUsername || currentUser.actor !== 'student') {
+        alert('Please log in as a student');
+        window.location.href = '../index.html';
+    }
+
+    // Load profile data
+    document.addEventListener('DOMContentLoaded', async () => {
+        loadProfileInfo();
+        await loadStatistics();
+        await loadUserPreferences();
+    });
+
+    // Load profile information
+    function loadProfileInfo() {
+        // Display basic info
+        document.getElementById('displayName').textContent = studentName || 'N/A';
+        document.getElementById('displayUsername').textContent = studentUsername || 'N/A';
+        document.getElementById('displaySection').textContent = studentSection || 'N/A';
+
+        // Profile header
+        document.getElementById('profileName').textContent = studentName || 'Student';
+        document.getElementById('profileUsername').textContent = `@${studentUsername}`;
+
+        // Avatar initial
+        const initial = (studentName && studentName[0]) ? studentName[0].toUpperCase() : 'S';
+        document.getElementById('profileAvatar').textContent = initial;
+    }
+
+    // Load statistics
+    async function loadStatistics() {
+        try {
+            const response = await fetch(`/api/student_statistics/${studentUsername}`);
+            const stats = await response.json();
+
+            document.getElementById('statEnrolled').textContent = stats.enrolledSubjects || 0;
+            document.getElementById('statQuizzes').textContent = stats.quizzesTaken || 0;
+            document.getElementById('statAverage').textContent = `${stats.avgScore || 0}%`;
+        } catch (err) {
+            console.error('Error loading statistics:', err);
+        }
+    }
+
+    // Load user preferences
+    async function loadUserPreferences() {
+        try {
+            const response = await fetch(`/api/user_preferences/${studentUsername}`);
+            const prefs = await response.json();
+
+            // Set notification toggles
+            document.getElementById('quizReminders').checked = prefs.quiz_reminders !== false;
+            document.getElementById('resultNotifications').checked = prefs.result_notifications !== false;
+            document.getElementById('newCourseAlerts').checked = prefs.new_course_alerts === true;
+
+            // Set privacy toggles
+            document.getElementById('profileVisibility').checked = prefs.profile_visibility !== false;
+
+            // Set preference toggles
+            document.getElementById('darkMode').checked = prefs.dark_mode === true;
+            document.getElementById('autoSaveProgress').checked = prefs.auto_save_progress !== false;
+        } catch (err) {
+            console.error('Error loading preferences:', err);
+        }
+    }
+
+    // Save preference
+    async function savePreference(prefName, value) {
+        try {
+            // Special handling for dark mode
+            if (prefName === 'dark_mode') {
+                if (value) {
+                    window.DarkModeManager.enableDarkMode();
+                } else {
+                    window.DarkModeManager.disableDarkMode();
+                }
+            }
+
+            const response = await fetch(`/api/user_preferences/${studentUsername}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    [prefName]: value
+                })
+            });
+
+            const data = await response.json();
+            if (data.success) {
+                console.log(`✅ ${prefName} updated to ${value}`);
+            }
+        } catch (err) {
+            console.error('Error saving preference:', err);
+        }
+    }
+
+    // Delete account confirmation
+    function confirmDeleteAccount() {
+        const confirmed = confirm(
+            'WARNING: This action cannot be undone!\n\n' +
+            'Are you absolutely sure you want to delete your account?\n' +
+            'All your data, enrollments, and quiz results will be permanently removed.'
+        );
+
+        if (confirmed) {
+            const doubleCheck = confirm('Final confirmation: Delete your account permanently?');
+            if (doubleCheck) {
+                alert('Account deletion feature is currently disabled for safety. Please contact an administrator.');
+            }
+        }
+    }
+
+    // Logout functions
+    function openLogoutModal() {
+        document.getElementById('logoutModal').style.display = 'flex';
+    }
+
+    function closeLogoutModal() {
+        document.getElementById('logoutModal').style.display = 'none';
+    }
+
+    function confirmLogout() {
+        localStorage.removeItem('currentUser');
+        window.location.href = '../index.html';
+    }
+
+    // Change Password functions
+    function openChangePasswordModal() {
+        console.log('Opening change password modal...');
+        const modal = document.getElementById('changePasswordModal');
+        if (!modal) {
+            console.error('Modal element not found!');
+            return;
+        }
+        modal.style.display = 'flex';
+        // Clear previous inputs and messages
+        document.getElementById('currentPassword').value = '';
+        document.getElementById('newPassword').value = '';
+        document.getElementById('confirmPassword').value = '';
+        document.getElementById('passwordError').style.display = 'none';
+        document.getElementById('passwordSuccess').style.display = 'none';
+        console.log('Modal should be visible now');
+    }
+
+    function closeChangePasswordModal() {
+        const modal = document.getElementById('changePasswordModal');
+        if (modal) {
+            modal.style.display = 'none';
+        }
+    }
+
+    // Close modal when clicking outside of it
+    window.onclick = function(event) {
+        const changePasswordModal = document.getElementById('changePasswordModal');
+        const logoutModal = document.getElementById('logoutModal');
+
+        if (event.target === changePasswordModal) {
+            closeChangePasswordModal();
+        }
+        if (event.target === logoutModal) {
+            closeLogoutModal();
+        }
+    }
+
+    async function submitPasswordChange() {
+        const currentPassword = document.getElementById('currentPassword').value;
+        const newPassword = document.getElementById('newPassword').value;
+        const confirmPassword = document.getElementById('confirmPassword').value;
+        const errorDiv = document.getElementById('passwordError');
+        const successDiv = document.getElementById('passwordSuccess');
+
+        // Hide previous messages
+        errorDiv.style.display = 'none';
+        successDiv.style.display = 'none';
+
+        // Validation
+        if (!currentPassword || !newPassword || !confirmPassword) {
+            errorDiv.textContent = 'All fields are required';
+            errorDiv.style.display = 'block';
+            return;
+        }
+
+        if (newPassword.length < 6) {
+            errorDiv.textContent = 'New password must be at least 6 characters';
+            errorDiv.style.display = 'block';
+            return;
+        }
+
+        if (newPassword !== confirmPassword) {
+            errorDiv.textContent = 'New passwords do not match';
+            errorDiv.style.display = 'block';
+            return;
+        }
+
+        if (currentPassword === newPassword) {
+            errorDiv.textContent = 'New password must be different from current password';
+            errorDiv.style.display = 'block';
+            return;
+        }
+
+        try {
+            const response = await fetch('/api/change_password', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    username: studentUsername,
+                    currentPassword: currentPassword,
+                    newPassword: newPassword
+                })
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+                successDiv.textContent = data.message || 'Password changed successfully!';
+                successDiv.style.display = 'block';
+
+                // Clear input fields
+                document.getElementById('currentPassword').value = '';
+                document.getElementById('newPassword').value = '';
+                document.getElementById('confirmPassword').value = '';
+
+                // Close modal after 2 seconds
+                setTimeout(() => {
+                    closeChangePasswordModal();
+                }, 2000);
+            } else {
+                errorDiv.textContent = data.error || 'Failed to change password';
+                errorDiv.style.display = 'block';
+            }
+        } catch (err) {
+            console.error('Error changing password:', err);
+            errorDiv.textContent = 'An error occurred. Please try again later.';
+            errorDiv.style.display = 'block';
+        }
+    }
+</script>
+</body>
+</html>

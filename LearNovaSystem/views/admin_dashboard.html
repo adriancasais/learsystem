@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Dashboard - LearNova</title>
+    <link rel="stylesheet" href="../public/modern-theme.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f8fafc;
+            padding: 30px;
+        }
+        h1 {
+            color: #2563eb;
+            text-align: center;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+        th, td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        th {
+            background: #2563eb;
+            color: white;
+        }
+        button {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            color: white;
+        }
+        .approve { background: #16a34a; }
+        .reject { background: #dc2626; }
+        .remove { background: #6b7280; }
+        #logoutBtn {
+            background: #dc2626;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 14px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+    </style>
+</head>
+<body>
+
+<h1>
+    Admin Dashboard
+    <button id="logoutBtn"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+</h1>
+
+<!-- 🔍 Search and Section Filter -->
+<div style="margin-bottom: 15px; display: flex; gap: 10px; align-items: center;">
+    <input
+            type="text"
+            id="searchInput"
+            placeholder="🔍 Search by name, email, or role..."
+            style="padding: 8px; width: 300px;"
+    />
+
+    <select id="sectionFilter" style="padding: 8px; border-radius: 6px;">
+        <option value="">All Sections</option>
+        <option value="BSCS 1A">BSCS 1A</option>
+        <option value="BSCS 1B">BSCS 1B</option>
+        <option value="BSCS 1C">BSCS 1C</option>
+        <option value="BSCS 1D">BSCS 1D</option>
+    </select>
+</div>
+
+<!-- 📋 Table -->
+<table id="usersTable">
+    <thead>
+    <tr>
+        <th>Name</th>
+        <th>Gmail</th>
+        <th>Role</th>
+        <th>Section</th>
+        <th>Status</th>
+        <th>Action</th>
+    </tr>
+    </thead>
+    <tbody id="usersBody"></tbody>
+</table>
+
+<script>
+    // ✅ LOAD USERS FUNCTION
+    async function loadUsers() {
+        try {
+            const res = await fetch("/api/admin/pending");
+            const users = await res.json();
+
+            const searchBox = document.getElementById("searchInput");
+            const sectionFilter = document.getElementById("sectionFilter");
+            const tbody = document.getElementById("usersBody");
+
+            // 🔍 Search Filter (Name, Gmail, Role)
+            function filterBySearch(data) {
+                const search = (searchBox.value || "").toLowerCase().trim();
+                if (!search) return data;
+                return data.filter(u =>
+                    (u.name || "").toLowerCase().includes(search) ||
+                    (u.username || "").toLowerCase().includes(search) ||
+                    (u.actor || "").toLowerCase().includes(search)
+                );
+            }
+
+            // 🧭 Section Filter (exact from dropdown)
+            function filterBySection(data) {
+                const selectedSection = (sectionFilter.value || "").trim().toLowerCase();
+                if (!selectedSection) return data;
+                return data.filter(u => {
+                    const section = (u.section || "").toLowerCase().replace(/[-\s]/g, "");
+                    const selected = selectedSection.replace(/[-\s]/g, "");
+                    return section === selected;
+                });
+            }
+
+            // 🧮 RENDER TABLE
+            function render() {
+                let filtered = [...users];
+                filtered = filterBySearch(filtered);
+                filtered = filterBySection(filtered);
+
+                tbody.innerHTML = "";
+
+                filtered.forEach(u => {
+                    const tr = document.createElement("tr");
+                    const status = u.is_approved
+                        ? "✅ Approved"
+                        : u.is_blocked
+                            ? "🚫 Blocked"
+                            : "⏳ Pending";
+
+                    const actionButtons = u.is_approved
+                        ? `
+                <button class="reject" onclick="toggleBlock(${u.id}, false, this)">Block</button>
+                <button class="remove" onclick="deleteUser(${u.id})">Remove</button>
+              `
+                        : u.is_blocked
+                            ? `
+                <button class="approve" onclick="toggleBlock(${u.id}, true, this)">Unblock</button>
+                <button class="remove" onclick="deleteUser(${u.id})">Remove</button>
+              `
+                            : `
+                <button class="approve" onclick="updateStatus(${u.id}, true, this)">Approve</button>
+                <button class="reject" onclick="updateStatus(${u.id}, false, this)">Reject</button>
+              `;
+
+                    tr.innerHTML = `
+            <td>${escapeHtml(u.name)}</td>
+            <td>${escapeHtml(u.username)}</td>
+            <td>${escapeHtml(u.actor)}</td>
+            <td>${escapeHtml(u.section || "-")}</td>
+            <td>${status}</td>
+            <td>${actionButtons}</td>
+          `;
+                    tbody.appendChild(tr);
+                });
+            }
+
+            // 🧠 Events
+            searchBox.addEventListener("input", render);
+            sectionFilter.addEventListener("change", render);
+
+            // Initial load
+            render();
+        } catch (err) {
+            console.error("Error loading users:", err);
+        }
+    }
+
+    // ✅ APPROVE/REJECT USER
+    async function updateStatus(id, approve) {
+        const confirmMsg = approve ? "Approve this user?" : "Reject this user?";
+        if (!confirm(confirmMsg)) return;
+
+        try {
+            const res = await fetch("/api/admin/update-status", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ id, approve })
+            });
+            const data = await res.json();
+            alert(data.message || (approve ? "Approved." : "Rejected."));
+            loadUsers();
+        } catch (err) {
+            console.error("Error updating status:", err);
+            alert("Failed to update status.");
+        }
+    }
+
+    // ✅ BLOCK / UNBLOCK USER
+    async function toggleBlock(id, unblock) {
+        const confirmMsg = unblock ? "Unblock this user?" : "Block this user?";
+        if (!confirm(confirmMsg)) return;
+
+        try {
+            const res = await fetch("/api/admin/update-status", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ id, approve: unblock })
+            });
+            const data = await res.json();
+            alert(data.message || (unblock ? "Unblocked." : "Blocked."));
+            loadUsers();
+        } catch (err) {
+            console.error("Error toggling block:", err);
+            alert("Failed to update block status.");
+        }
+    }
+
+    // ✅ DELETE USER
+    async function deleteUser(id) {
+        if (!confirm("Are you sure you want to remove this user permanently?")) return;
+
+        try {
+            const res = await fetch(`/api/admin/delete/${id}`, { method: "DELETE" });
+            const result = await res.json();
+
+            if (result.success) {
+                alert("User deleted successfully!");
+                loadUsers();
+            } else {
+                alert(result.message || "Failed to delete user.");
+            }
+        } catch (err) {
+            console.error("Error deleting user:", err);
+            alert("An error occurred while deleting the user.");
+        }
+    }
+
+    // ✅ ESCAPE HTML
+    function escapeHtml(str) {
+        if (str == null) return "";
+        return String(str)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+    }
+
+    // ✅ LOGOUT
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+        const confirmLogout = confirm("Are you sure you want to log out?");
+        if (!confirmLogout) return;
+        localStorage.removeItem("currentUser");
+        try { await fetch("/api/logout", { method: "POST" }); } catch (e) {}
+        window.location.href = "index.html";
+    });
+
+    // 🧱 Disable back navigation
+    (function () {
+        history.pushState(null, null, location.href);
+        window.onpopstate = () => history.pushState(null, null, location.href);
+    })();
+
+    // ✅ INITIAL LOAD
+    loadUsers();
+</script>
+
+</body>
+</html>

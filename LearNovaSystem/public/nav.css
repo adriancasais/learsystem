@@ -1,0 +1,70 @@
+/* Navigation bar shared styles for all front-ends */
+:root {
+    --nav-bg: #1e293b;
+    --nav-text: #ffffff;
+    --nav-font: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    --nav-font-size: 16px;
+    --nav-font-weight: 600;
+}
+
+html, body { font-family: var(--nav-font); }
+
+.navbar {
+    background: var(--nav-bg);
+    color: var(--nav-text);
+    font-size: var(--nav-font-size);
+    font-weight: var(--nav-font-weight);
+    padding: 0.85rem 1.25rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    z-index: 999;
+}
+
+.nav-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--nav-text);
+    font-weight: 700;
+    font-size: 1.1rem;
+}
+
+.nav-brand i { font-size: 1.3rem; }
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.nav-links a, .nav-links button, .nav-links .logout-btn {
+    color: var(--nav-text);
+    text-decoration: none;
+    background: transparent;
+    border: none;
+    padding: 0.45rem 0.75rem;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.95rem;
+    font-weight: var(--nav-font-weight);
+}
+
+.nav-links a:hover, .nav-links button:hover, .nav-links .logout-btn:hover {
+    background: rgba(255,255,255,0.06);
+}
+
+.mobile-menu-btn {
+    display: none;
+    background: none;
+    border: none;
+    color: var(--nav-text);
+    font-size: 1.25rem;
+}
+
+@media (max-width: 768px) {
+    .mobile-menu-btn { display: block; }
+}
+
+/* keep existing page-specific navbar rules but provide a consistent baseline */

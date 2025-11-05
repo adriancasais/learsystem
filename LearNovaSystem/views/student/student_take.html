@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Learnova Quiz</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="../../public/student_take.css" />
+</head>
+<body>
+<!-- Sounds -->
+<audio id="bgMusic" src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_28a2c8f3a9.mp3?filename=chill-ambient-110234.mp3" loop></audio>
+<audio id="correctSound" src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_7b6b97f9b3.mp3?filename=correct-2-46134.mp3"></audio>
+<audio id="wrongSound" src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_36bba5a3e8.mp3?filename=wrong-answer-129254.mp3"></audio>
+<audio id="timesUpSound" src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_2b3ec8ad5b.mp3?filename=alarm-tone-112546.mp3"></audio>
+
+<!-- Loading Screen -->
+<div id="loadingOverlay" class="overlay">
+    <div class="spinner"></div>
+    <p>Loading Quiz...</p>
+</div>
+
+<!-- Start Dialog -->
+<div id="startOverlay" class="overlay" style="display:none;">
+    <div class="start-dialog">
+        <h2 style="color: #6ee7b7">Ready to Begin?</h2>
+        <p>You’ll enter fullscreen and have 30 seconds per question.</p>
+        <div class="start-buttons">
+            <button class="btn btn-start" onclick="startCountdown()">Start</button>
+            <button class="btn btn-cancel" onclick="cancelQuiz()">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<!-- Countdown Animation -->
+<div id="countdownOverlay" class="overlay" style="display:none;">
+    <div id="countdownNumber" class="countdown">3</div>
+</div>
+
+<!-- Quiz -->
+<div class="wrap">
+    <div class="stage" id="quizStage">
+        <div class="topbar">
+            <div class="brand">
+                <button onclick="returnToDashboard()" style="background: transparent; border: none; color: #6ee7b7; cursor: pointer; font-size: 1.2rem; margin-right: 0.5rem; padding: 0.5rem;" title="Back to Dashboard">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <div class="logo">L</div>
+                <h2 style="color: #6ee7b7">Learnova Quiz</h2>
+            </div>
+            <div class="progress"><i id="progressBar"></i></div>
+            <div class="timer-circle">
+                <svg><circle cx="22" cy="22" r="20"></circle><circle id="circleProgress" cx="22" cy="22" r="20"></circle></svg>
+                <span id="timerText">30</span>
+            </div>
+        </div>
+
+        <div class="card" id="quizCard">
+            <div class="question" id="questionText"></div>
+            <div id="multipleUI" class="choices">
+                <div class="choice c-red" data-index="0"></div>
+                <div class="choice c-blue" data-index="1"></div>
+                <div class="choice c-yellow" data-index="2"></div>
+                <div class="choice c-green" data-index="3"></div>
+            </div>
+            <div id="tfUI" class="tf-row" style="display:none">
+                <button class="tf-btn tf-true" data-value="true">TRUE</button>
+                <button class="tf-btn tf-false" data-value="false">FALSE</button>
+            </div>
+            <div id="enumUI" class="enum-wrap" style="display:none">
+                <input id="enumInput" class="enum-input" placeholder="Type your answer" />
+                <button id="enumSubmit" class="enum-submit">Submit</button>
+            </div>
+            <div class="footer"><span id="feedback">Select an answer</span></div>
+        </div>
+
+        <div class="summary" id="summaryScreen" style="display:none;">
+            <div class="completion-icon">
+                <svg width="80" height="80" viewBox="0 0 80 80" fill="none">
+                    <circle cx="40" cy="40" r="38" stroke="#10b981" stroke-width="4" stroke-dasharray="240" stroke-dashoffset="0" class="check-circle"/>
+                    <path d="M25 40 L35 50 L55 30" stroke="#10b981" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" class="check-mark"/>
+                </svg>
+            </div>
+            <h2 class="completion-title">Quiz Completed!</h2>
+            <div class="score-container">
+                <div class="score-circle">
+                    <svg width="180" height="180" viewBox="0 0 180 180">
+                        <circle cx="90" cy="90" r="80" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="12"/>
+                        <circle id="scoreCircle" cx="90" cy="90" r="80" fill="none" stroke="url(#gradient)" stroke-width="12" stroke-linecap="round" transform="rotate(-90 90 90)" stroke-dasharray="502.4" stroke-dashoffset="502.4"/>
+                        <defs>
+                            <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#10b981;stop-opacity:1" />
+                                <stop offset="100%" style="stop-color:#3b82f6;stop-opacity:1" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                    <div class="score-content">
+                        <div id="percentText" class="score-percent"></div>
+                        <div class="score-label">Score</div>
+                    </div>
+                </div>
+            </div>
+            <div class="score-details">
+                <div class="detail-item">
+                    <i class="fas fa-check-circle"></i>
+                    <span id="scoreText"></span>
+                </div>
+            </div>
+            <button class="btn-return" onclick="returnDashboard()">
+                <i class="fas fa-home"></i>
+                Return to Dashboard
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ✅ LOAD QUIZ DATA FROM localStorage
+    const rawData = JSON.parse(localStorage.getItem("currentQuiz") || "[]");
+
+    if (!rawData.length) {
+        alert("❌ No quiz data found. Please enter a quiz code from your dashboard.");
+        window.location.href = "student_dashboard.html";
+    }
+
+    // ✅ Transform DB data into frontend quiz format
+    const QUESTIONS = rawData.map(q => {
+        const type = q.question_type.toLowerCase();
+        const timerValue = parseInt(q.timer) || 30; // 🕒 Use DB timer or default 30
+        if (type === "multiple choice") {
+            return {
+                type: "multiple",
+                text: q.question,
+                options: shuffleMultipleChoices(q.answer),
+                correct: q.answer.trim(),
+                timer: timerValue
+            };
+        } else if (type === "true or false") {
+            return {
+                type: "truefalse",
+                text: q.question,
+                correct: q.answer.trim().toLowerCase(),
+                timer: timerValue
+            };
+        } else if (type === "enumeration") {
+            return {
+                type: "enumeration",
+                text: q.question,
+                correct: q.answer.split(",").map(a => a.trim().toLowerCase()),
+                timer: timerValue
+            };
+        }
+    });
+
+    // ✅ Get 3 random other answers for multiple choice
+    function shuffleMultipleChoices(correctAnswer) {
+        const allAnswers = rawData
+            .filter(q => q.question_type.toLowerCase() === "multiple choice")
+            .map(q => q.answer.trim());
+        const others = allAnswers.filter(a => a !== correctAnswer);
+        const randomChoices = [correctAnswer, ...shuffleArray(others).slice(0, 3)];
+        return shuffleArray(randomChoices);
+    }
+
+    // ✅ Shuffle helper
+    function shuffleArray(arr) {
+        return arr.sort(() => Math.random() - 0.5);
+    }
+
+    // ---------------- QUIZ LOGIC ----------------
+    let current = 0, timerInterval, timeLeft = 30, correctCount = 0, quizLocked = false;
+
+    const stage = document.getElementById('quizStage');
+    const questionText = document.getElementById('questionText');
+    const multipleUI = document.getElementById('multipleUI');
+    const tfUI = document.getElementById('tfUI');
+    const enumUI = document.getElementById('enumUI');
+    const feedback = document.getElementById('feedback');
+    const summary = document.getElementById('summaryScreen');
+    const scoreText = document.getElementById('scoreText');
+    const percentText = document.getElementById('percentText');
+    const timerText = document.getElementById('timerText');
+    const circle = document.getElementById('circleProgress');
+    const bgMusic = document.getElementById('bgMusic');
+    const correctSound = document.getElementById('correctSound');
+    const wrongSound = document.getElementById('wrongSound');
+    const timesUpSound = document.getElementById('timesUpSound');
+
+    window.addEventListener('load', () => {
+        setTimeout(() => {
+            document.getElementById('loadingOverlay').style.display = 'none';
+            document.getElementById('startOverlay').style.display = 'flex';
+        }, 1500);
+    });
+
+    function startCountdown() {
+        document.getElementById('startOverlay').style.display = 'none';
+        const overlay = document.getElementById('countdownOverlay');
+        const number = document.getElementById('countdownNumber');
+        overlay.style.display = 'flex';
+        let count = 3;
+        number.textContent = count;
+        const interval = setInterval(() => {
+            count--;
+            if (count === 0) number.textContent = 'GO!';
+            else if (count < 0) {
+                clearInterval(interval);
+                overlay.style.display = 'none';
+                beginQuiz();
+            } else number.textContent = count;
+        }, 1000);
+    }
+
+    function beginQuiz() {
+        stage.style.display = 'block';
+        quizLocked = true;
+        enterFullscreen();
+        bgMusic.play();
+        renderQuestion();
+    }
+
+    function cancelQuiz() { window.location.href = 'student_dashboard.html'; }
+
+    function renderQuestion() {
+        clearInterval(timerInterval);
+        const q = QUESTIONS[current];
+
+        timeLeft = q.timer || 30; // ⏱ use database timer
+        updateTimerCircle();
+
+        questionText.textContent = q.text;
+        multipleUI.style.display = q.type === 'multiple' ? 'grid' : 'none';
+        tfUI.style.display = q.type === 'truefalse' ? 'flex' : 'none';
+        enumUI.style.display = q.type === 'enumeration' ? 'block' : 'none';
+        feedback.textContent = 'Select an answer';
+
+        // 🟢 MULTIPLE CHOICE
+        if (q.type === 'multiple') {
+            multipleUI.querySelectorAll('.choice').forEach((c, i) => {
+                c.textContent = q.options[i] || "";
+                c.onclick = () => selectAnswer(c.textContent);
+            });
+        }
+
+        // 🟢 TRUE OR FALSE
+        else if (q.type === 'truefalse') {
+            tfUI.querySelectorAll('button').forEach(b => {
+                b.onclick = () => selectAnswer(b.dataset.value);
+            });
+        }
+
+        // 🟢 ENUMERATION
+        else if (q.type === 'enumeration') {
+            enumUI.innerHTML = "";
+            const shuffled = shuffleArray([...q.correct]);
+            shuffled.forEach((_, i) => {
+                const input = document.createElement("input");
+                input.className = "enum-input";
+                input.placeholder = `Answer ${i + 1}`;
+                enumUI.appendChild(input);
+            });
+            const submitBtn = document.createElement("button");
+            submitBtn.className = "enum-submit";
+            submitBtn.textContent = "Submit";
+            enumUI.appendChild(submitBtn);
+            submitBtn.onclick = () => {
+                const inputs = Array.from(enumUI.querySelectorAll(".enum-input"));
+                const userAnswers = inputs.map(i => i.value.trim().toLowerCase()).filter(Boolean);
+                selectAnswer(userAnswers);
+            };
+        }
+
+        // ⏲ Timer countdown
+        timerInterval = setInterval(() => {
+            timeLeft--;
+            updateTimerCircle();
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                timesUpSound.play();
+                setTimeout(() => autoNext(), 1500);
+            }
+        }, 1000);
+    }
+
+    function updateTimerCircle() {
+        const q = QUESTIONS[current];
+        const total = q.timer || 30;
+        const dashoffset = 126 - (timeLeft / total) * 126;
+        circle.style.strokeDashoffset = dashoffset;
+        timerText.textContent = timeLeft;
+    }
+
+
+
+    function selectAnswer(val) {
+        clearInterval(timerInterval);
+        const q = QUESTIONS[current];
+        let correct = false;
+
+        if (q.type === 'multiple') correct = val.trim().toLowerCase() === q.correct.trim().toLowerCase();
+        else if (q.type === 'truefalse') correct = val.trim().toLowerCase() === q.correct.trim().toLowerCase();
+        else if (q.type === 'enumeration') {
+            const correctSet = new Set(q.correct.map(a => a.trim().toLowerCase()));
+            const userSet = new Set(val.map(a => a.trim().toLowerCase()));
+            correct = userSet.size === correctSet.size && [...userSet].every(a => correctSet.has(a));
+        }
+
+        if (correct) {
+            correctCount++;
+            correctSound.play();
+            feedback.textContent = '✅ Correct!';
+        } else {
+            wrongSound.play();
+            feedback.textContent = '❌ Wrong!';
+        }
+
+        setTimeout(() => autoNext(), 1500);
+    }
+
+    function autoNext() {
+        if (current < QUESTIONS.length - 1) {
+            current++;
+            renderQuestion();
+        } else showSummary();
+    }
+
+    async function showSummary() {
+        clearInterval(timerInterval);
+        exitFullscreen();
+        quizLocked = false;
+        bgMusic.pause();
+        document.getElementById('quizCard').style.display = 'none';
+        summary.style.display = 'block';
+
+        const percent = Math.round((correctCount / QUESTIONS.length) * 100);
+        scoreText.textContent = `${correctCount} out of ${QUESTIONS.length} correct`;
+        percentText.textContent = `${percent}%`;
+
+        // Animate the score circle
+        setTimeout(() => {
+            const scoreCircle = document.getElementById('scoreCircle');
+            const circumference = 502.4; // 2 * π * 80
+            const offset = circumference - (percent / 100) * circumference;
+            scoreCircle.style.strokeDashoffset = offset;
+        }, 100);
+
+        // 🕓 Save result to database
+        const user = JSON.parse(localStorage.getItem("currentUser"));
+        const quizData = JSON.parse(localStorage.getItem("currentQuiz"));
+        const now = new Date();
+        const dateTake = now.toISOString().split("T")[0];
+        const timeTake = now.toTimeString().split(" ")[0];
+
+        const body = {
+            instructor: quizData[0].username, // quiz creator
+            student: user.username,           // current logged-in student
+            section: user.section, // ✅ added student's section
+            quiz_title: quizData[0].quiz_title,
+            subject: quizData[0].subject,
+            score: correctCount,
+            totalItems: QUESTIONS.length,
+            dateTake,
+            timeTake
+        };
+
+
+        try {
+            const res = await fetch("/api/save_result", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(body)
+            });
+            const data = await res.json();
+            if (!data.success) console.warn("⚠️ Failed to save result:", data);
+            else console.log("✅ Result saved successfully");
+        } catch (err) {
+            console.error("❌ Error sending result:", err);
+        }
+    }
+
+
+    function returnDashboard() {
+        window.location.href = 'subject_board.html';
+    }
+
+    function returnToDashboard() {
+        if (confirm('Are you sure you want to leave the quiz? Your progress will be lost.')) {
+            exitFullscreen();
+            window.location.href = 'subject_board.html';
+        }
+    }
+
+    document.addEventListener('keydown', e => {
+        if (!quizLocked) return;
+        if (e.key === 'Escape' || e.key === 'F11') {
+            e.preventDefault(); e.stopPropagation(); return false;
+        }
+    });
+
+    function enterFullscreen() {
+        const elem = document.documentElement;
+        if (elem.requestFullscreen) elem.requestFullscreen();
+    }
+    function exitFullscreen() {
+        if (document.exitFullscreen) document.exitFullscreen();
+    }
+
+    function startCountdown() {
+        document.getElementById('startOverlay').style.display = 'none';
+        const overlay = document.getElementById('countdownOverlay');
+        const number = document.getElementById('countdownNumber');
+        overlay.style.display = 'flex';
+
+        let count = 3;
+        number.textContent = count;
+
+        const interval = setInterval(() => {
+            count--;
+            if (count > 0) {
+                number.textContent = count;
+            } else if (count === 0) {
+                number.textContent = 'GO!';
+            } else { // count < 0
+                clearInterval(interval);
+                overlay.style.display = 'none';
+                beginQuiz();
+            }
+        }, 1000);
+    }
+
+
+</script>
+</body>
+</html>

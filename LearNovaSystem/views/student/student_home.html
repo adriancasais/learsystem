@@ -1,0 +1,948 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - LearNova</title>
+    <link rel="stylesheet" href="../../public/modern-theme.css">
+    <link rel="stylesheet" href="../../public/dashboard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="../../public/darkmode.js"></script>
+    <style>
+        .dashboard-header {
+            background: var(--primary-600);
+            color: white;
+            padding: var(--space-8) var(--space-6);
+            margin-bottom: var(--space-6);
+        }
+
+        .dashboard-header-content {
+            max-width: 1280px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: var(--space-4);
+        }
+
+        .welcome-section h1 {
+            color: white;
+            margin-bottom: var(--space-2);
+        }
+
+        .welcome-section p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1.125rem;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: var(--space-3);
+        }
+
+        .subject-card {
+            background: white;
+            border-radius: var(--radius-xl);
+            padding: var(--space-5);
+            box-shadow: var(--shadow-md);
+            transition: all var(--transition-base);
+            border: 2px solid transparent;
+        }
+
+        .subject-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-xl);
+            border-color: var(--primary-500);
+        }
+
+        .subject-header {
+            display: flex;
+            align-items: flex-start;
+            gap: var(--space-4);
+            margin-bottom: var(--space-4);
+        }
+
+        .subject-icon {
+            width: 60px;
+            height: 60px;
+            background: var(--primary-600);
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.75rem;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .subject-info h3 {
+            font-size: 1.25rem;
+            margin-bottom: var(--space-2);
+            color: var(--neutral-900);
+        }
+
+        .instructor-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-2);
+            padding: var(--space-1) var(--space-3);
+            background: var(--neutral-100);
+            border-radius: var(--radius-full);
+            font-size: 0.875rem;
+            color: var(--neutral-700);
+        }
+
+        .subject-description {
+            color: var(--neutral-600);
+            margin-bottom: var(--space-4);
+            line-height: 1.6;
+        }
+
+        .subject-actions {
+            display: flex;
+            gap: var(--space-3);
+        }
+
+        .stat-card {
+            transition: opacity 0.3s ease;
+        }
+
+        .btn-view-quizzes {
+            flex: 1;
+            background: var(--primary-600);
+            color: white;
+        }
+
+        .btn-view-quizzes:hover {
+            background: var(--primary-700);
+        }
+
+        .btn-unenroll {
+            background: transparent;
+            border: 2px solid var(--danger-500);
+            color: var(--danger-600);
+        }
+
+        .btn-unenroll:hover {
+            background: var(--danger-600);
+            color: white;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-header-content {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .header-actions {
+                width: 100%;
+                flex-direction: column;
+            }
+        }
+
+        /* Modern Quick Actions Styles */
+        .quick-actions-modern {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .action-card {
+            background: white;
+            border-radius: 16px;
+            padding: 1.75rem;
+            display: flex;
+            align-items: center;
+            gap: 1.25rem;
+            text-decoration: none;
+            border: 2px solid transparent;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .action-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: currentColor;
+            transform: scaleY(0);
+            transition: transform 0.3s ease;
+        }
+
+        .action-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.12);
+            border-color: currentColor;
+        }
+
+        .action-card:hover::before {
+            transform: scaleY(1);
+        }
+
+        .action-icon-wrapper {
+            width: 56px;
+            height: 56px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+            flex-shrink: 0;
+            transition: transform 0.3s ease;
+        }
+
+        .action-card:hover .action-icon-wrapper {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        .action-content h4 {
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin: 0 0 0.25rem 0;
+            color: #1f2937;
+        }
+
+        .action-content p {
+            font-size: 0.875rem;
+            margin: 0;
+            color: #6b7280;
+        }
+
+        /* Color Variants */
+        .action-primary {
+            color: #3b82f6;
+        }
+
+        .action-primary .action-icon-wrapper {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+        }
+
+        .action-success {
+            color: #10b981;
+        }
+
+        .action-success .action-icon-wrapper {
+            background: linear-gradient(135deg, #10b981, #059669);
+        }
+
+        .action-purple {
+            color: #8b5cf6;
+        }
+
+        .action-purple .action-icon-wrapper {
+            background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+        }
+
+        .action-orange {
+            color: #f59e0b;
+        }
+
+        .action-orange .action-icon-wrapper {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+        }
+
+        @media (max-width: 768px) {
+            .quick-actions-modern {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+<!-- Navigation -->
+<nav class="navbar">
+    <div class="nav-brand">
+        <i class="fas fa-graduation-cap"></i>
+        <span>LearNova</span>
+    </div>
+    <div class="nav-links">
+        <a href="student_home.html" class="active">Dashboard</a>
+        <a href="my_results.html">My Results</a>
+        <button class="btn btn-danger btn-sm" onclick="openLogoutModal()">
+            <i class="fas fa-sign-out-alt"></i> Logout
+        </button>
+    </div>
+</nav>
+
+<!-- Dashboard Header -->
+<div class="dashboard-header">
+    <div class="dashboard-header-content">
+        <div class="welcome-section">
+            <h1>Welcome back, <span id="studentName">Student</span>! 👋</h1>
+            <p>Explore your enrolled subjects and discover new courses</p>
+        </div>
+        <div class="header-actions">
+            <button class="btn btn-secondary" onclick="location.href='my_results.html'">
+                <i class="fas fa-chart-bar"></i> View Results
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Main Content -->
+<div class="container">
+    <!-- Statistics Cards -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-card-header">
+                <div class="stat-card-icon primary">
+                    <i class="fas fa-book-reader"></i>
+                </div>
+            </div>
+            <div class="stat-card-body">
+                <div class="stat-card-label">Enrolled Subjects</div>
+                <div class="stat-card-value" id="enrolledCount">0</div>
+            </div>
+            <div class="stat-card-footer">
+                <span class="text-muted">Active courses</span>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-card-header">
+                <div class="stat-card-icon success">
+                    <i class="fas fa-tasks"></i>
+                </div>
+            </div>
+            <div class="stat-card-body">
+                <div class="stat-card-label">Quizzes Taken</div>
+                <div class="stat-card-value" id="quizzesTaken">0</div>
+            </div>
+            <div class="stat-card-footer">
+                <span class="text-muted">Total completed</span>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-card-header">
+                <div class="stat-card-icon warning">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+            </div>
+            <div class="stat-card-body">
+                <div class="stat-card-label">Average Score</div>
+                <div class="stat-card-value" id="avgScore">0%</div>
+            </div>
+            <div class="stat-card-footer">
+                <div class="stat-trend up" id="scoreTrend">
+                    <i class="fas fa-arrow-up"></i>
+                    <span>+5%</span>
+                </div>
+                <span class="text-muted">vs last week</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="quick-actions-modern">
+        <a href="subject_board.html" class="action-card action-primary">
+            <div class="action-icon-wrapper">
+                <i class="fas fa-search"></i>
+            </div>
+            <div class="action-content">
+                <h4>Browse Subjects</h4>
+                <p>Discover courses</p>
+            </div>
+        </a>
+
+        <a href="my_results.html" class="action-card action-success">
+            <div class="action-icon-wrapper">
+                <i class="fas fa-chart-line"></i>
+            </div>
+            <div class="action-content">
+                <h4>View Results</h4>
+                <p>Check your progress</p>
+            </div>
+        </a>
+
+        <a href="enroll_course.html" class="action-card action-purple">
+            <div class="action-icon-wrapper">
+                <i class="fas fa-plus-circle"></i>
+            </div>
+            <div class="action-content">
+                <h4>Enroll Course</h4>
+                <p>Join new subjects</p>
+            </div>
+        </a>
+
+        <a href="student_settings.html" class="action-card action-orange">
+            <div class="action-icon-wrapper">
+                <i class="fas fa-cog"></i>
+            </div>
+            <div class="action-content">
+                <h4>Settings</h4>
+                <p>Manage account</p>
+            </div>
+        </a>
+    </div>
+
+    <!-- Recent Activity Feed -->
+    <div class="activity-feed">
+        <div class="activity-feed-header">
+            <h3><i class="fas fa-history"></i> Recent Activity</h3>
+            <a href="my_results.html" class="view-all">View All</a>
+        </div>
+        <div class="activity-list" id="activityList">
+            <div class="activity-item">
+                <div class="activity-icon primary">
+                    <i class="fas fa-spinner fa-spin"></i>
+                </div>
+                <div class="activity-content">
+                    <p class="activity-title">Loading recent activity...</p>
+                    <p class="activity-meta">Please wait</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('enrolled')">
+            <i class="fas fa-book-reader"></i> My Subjects
+        </button>
+        <button class="tab-btn" onclick="switchTab('browse')">
+            <i class="fas fa-search"></i> Browse All Subjects
+        </button>
+    </div>
+
+    <!-- Enrolled Subjects Tab -->
+    <div id="enrolled-tab" class="tab-content active">
+        <div class="grid grid-cols-2" id="enrolledSubjects">
+            <!-- Loaded dynamically -->
+        </div>
+        <div class="empty-state" id="enrolledEmpty" style="display: none;">
+            <div class="empty-state-icon">
+                <i class="fas fa-inbox"></i>
+            </div>
+            <h3 class="empty-state-title">No subjects enrolled yet</h3>
+            <p class="empty-state-description">Browse available subjects and enroll to start learning!</p>
+            <button class="btn btn-primary" onclick="switchTab('browse')">
+                <i class="fas fa-search"></i> Browse Subjects
+            </button>
+        </div>
+    </div>
+
+    <!-- Browse Subjects Tab -->
+    <div id="browse-tab" class="tab-content">
+        <div class="grid grid-cols-2" id="browseSubjects">
+            <!-- Loaded dynamically -->
+        </div>
+        <div class="empty-state" id="browseEmpty" style="display: none;">
+            <div class="empty-state-icon">
+                <i class="fas fa-folder-open"></i>
+            </div>
+            <h3 class="empty-state-title">No subjects available</h3>
+            <p class="empty-state-description">Check back later for new subjects.</p>
+        </div>
+    </div>
+</div>
+
+<!-- Logout Modal -->
+<div id="logoutModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 class="modal-title">
+                <i class="fas fa-exclamation-triangle" style="color: var(--warning-500);"></i>
+                Confirm Logout
+            </h2>
+        </div>
+        <p>Are you sure you want to logout?</p>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeLogoutModal()">Cancel</button>
+            <button class="btn btn-danger" onclick="confirmLogout()">
+                <i class="fas fa-sign-out-alt"></i> Yes, Logout
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentUser = null;
+
+    document.addEventListener('DOMContentLoaded', async () => {
+        currentUser = JSON.parse(localStorage.getItem('currentUser'));
+        if (!currentUser || currentUser.actor !== 'student') {
+            alert('Access denied. Students only.');
+            localStorage.removeItem('currentUser');
+            window.location.href = '/';
+            return;
+        }
+
+        document.getElementById('studentName').textContent = currentUser.name || currentUser.username;
+        await loadEnrolledSubjects();
+        await loadAllSubjects();
+        await loadStatistics();
+        await loadRecentActivity();
+
+        // Auto-refresh statistics every 30 seconds
+        setInterval(() => {
+            loadStatistics();
+            loadRecentActivity();
+        }, 30000);
+
+        // Auto-refresh subjects every 60 seconds
+        setInterval(() => {
+            loadEnrolledSubjects();
+            loadAllSubjects();
+        }, 60000);
+    });
+
+    function switchTab(tab) {
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+
+        if (tab === 'enrolled') {
+            document.querySelector('.tab-btn:nth-child(1)').classList.add('active');
+            document.getElementById('enrolled-tab').classList.add('active');
+        } else {
+            document.querySelector('.tab-btn:nth-child(2)').classList.add('active');
+            document.getElementById('browse-tab').classList.add('active');
+        }
+    }
+
+    async function loadEnrolledSubjects() {
+        try {
+            const res = await fetch(`/api/enrolled_subjects/${encodeURIComponent(currentUser.username)}`);
+            const subjects = await res.json();
+
+            const container = document.getElementById('enrolledSubjects');
+            const empty = document.getElementById('enrolledEmpty');
+
+            if (!Array.isArray(subjects) || subjects.length === 0) {
+                container.innerHTML = '';
+                empty.style.display = 'block';
+                return;
+            }
+
+            empty.style.display = 'none';
+            container.innerHTML = subjects.map(subject => `
+          <div class="subject-card">
+            <div class="subject-header">
+              <div class="subject-icon">
+                <i class="fas fa-book"></i>
+              </div>
+              <div class="subject-info">
+                <h3>${escapeHtml(subject.subject_name)}</h3>
+                <div class="instructor-badge">
+                  <i class="fas fa-chalkboard-teacher"></i>
+                  ${escapeHtml(subject.instructor_name || subject.instructor)}
+                </div>
+              </div>
+            </div>
+            <p class="subject-description">${escapeHtml(subject.description || 'No description available')}</p>
+            <div class="subject-actions">
+              <button class="btn btn-view-quizzes" onclick="viewSubject(${subject.subject_id}, '${escapeHtml(subject.subject_name)}', '${escapeHtml(subject.description || '')}')">
+                <i class="fas fa-tasks"></i> View Quizzes
+              </button>
+              <button class="btn btn-unenroll btn-icon" onclick="unenrollSubject(${subject.subject_id})" title="Unenroll">
+                <i class="fas fa-times"></i>
+              </button>
+            </div>
+          </div>
+        `).join('');
+        } catch (err) {
+            console.error('Error loading enrolled subjects:', err);
+            document.getElementById('enrolledEmpty').style.display = 'block';
+        }
+    }
+
+    async function loadAllSubjects() {
+        try {
+            const res = await fetch('/api/all_subjects');
+            const subjects = await res.json();
+
+            const enrolledRes = await fetch(`/api/enrolled_subjects/${encodeURIComponent(currentUser.username)}`);
+            const enrolled = await enrolledRes.json();
+            const enrolledIds = new Set(enrolled.map(s => s.subject_id));
+
+            const container = document.getElementById('browseSubjects');
+            const empty = document.getElementById('browseEmpty');
+
+            const availableSubjects = subjects.filter(s => !enrolledIds.has(s.subject_id));
+
+            if (!Array.isArray(availableSubjects) || availableSubjects.length === 0) {
+                container.innerHTML = '';
+                empty.style.display = 'block';
+                return;
+            }
+
+            empty.style.display = 'none';
+            container.innerHTML = availableSubjects.map(subject => `
+          <div class="subject-card">
+            <div class="subject-header">
+              <div class="subject-icon">
+                <i class="fas fa-book"></i>
+              </div>
+              <div class="subject-info">
+                <h3>${escapeHtml(subject.subject_name)}</h3>
+                <div class="instructor-badge">
+                  <i class="fas fa-chalkboard-teacher"></i>
+                  ${escapeHtml(subject.instructor_name || subject.instructor)}
+                </div>
+              </div>
+            </div>
+            <p class="subject-description">${escapeHtml(subject.description || 'No description available')}</p>
+            <div class="subject-actions">
+              <button class="btn btn-success w-full" onclick="enrollSubject(${subject.subject_id}, '${escapeHtml(subject.instructor)}')">
+                <i class="fas fa-plus"></i> Enroll Now
+              </button>
+            </div>
+          </div>
+        `).join('');
+        } catch (err) {
+            console.error('Error loading all subjects:', err);
+            document.getElementById('browseEmpty').style.display = 'block';
+        }
+    }
+
+    async function enrollSubject(subjectId, instructor) {
+        try {
+            const res = await fetch('/api/enroll', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    student_username: currentUser.username,
+                    subject_id: subjectId,
+                    instructor_username: instructor
+                })
+            });
+            const data = await res.json();
+
+            if (data.success) {
+                showAlert('success', 'Successfully enrolled in subject!');
+                await loadEnrolledSubjects();
+                await loadAllSubjects();
+                await loadStatistics(); // Refresh statistics after enrollment
+                switchTab('enrolled');
+            } else {
+                showAlert('danger', data.error || 'Failed to enroll');
+            }
+        } catch (err) {
+            console.error('Error enrolling:', err);
+            showAlert('danger', 'Failed to enroll in subject');
+        }
+    }
+
+    async function unenrollSubject(subjectId) {
+        if (!confirm('Are you sure you want to unenroll from this subject?')) return;
+
+        try {
+            const res = await fetch(`/api/unenroll/${encodeURIComponent(currentUser.username)}/${subjectId}`, {
+                method: 'DELETE'
+            });
+            const data = await res.json();
+
+            if (data.success) {
+                showAlert('success', 'Successfully unenrolled from subject');
+                await loadEnrolledSubjects();
+                await loadAllSubjects();
+                await loadStatistics(); // Refresh statistics after unenrollment
+            } else {
+                showAlert('danger', data.error || 'Failed to unenroll');
+            }
+        } catch (err) {
+            console.error('Error unenrolling:', err);
+            showAlert('danger', 'Failed to unenroll from subject');
+        }
+    }
+
+    function viewSubject(subjectId, subjectName, description) {
+        localStorage.setItem('currentSubject', JSON.stringify({
+            subject_id: subjectId,
+            subject_name: subjectName,
+            description: description
+        }));
+        window.location.href = 'subject_board.html';
+    }
+
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    function showAlert(type, message) {
+        const alertDiv = document.createElement('div');
+        alertDiv.className = `alert alert-${type}`;
+        alertDiv.innerHTML = `<i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i> ${message}`;
+
+        const container = document.querySelector('.container');
+        container.insertBefore(alertDiv, container.firstChild);
+
+        setTimeout(() => alertDiv.remove(), 3000);
+    }
+
+    function openLogoutModal() {
+        document.getElementById('logoutModal').classList.add('active');
+    }
+
+    function closeLogoutModal() {
+        document.getElementById('logoutModal').classList.remove('active');
+    }
+
+    function confirmLogout() {
+        localStorage.removeItem('currentUser');
+        window.location.href = '/';
+    }
+
+    async function loadRecentActivity() {
+        try {
+            const activityList = document.getElementById('activityList');
+
+            // Fetch recent quiz results
+            const resultsRes = await fetch(`/api/get_results/${encodeURIComponent(currentUser.username)}`);
+            const results = await resultsRes.json();
+
+            // Fetch enrolled subjects
+            const enrolledRes = await fetch(`/api/enrolled_subjects/${encodeURIComponent(currentUser.username)}`);
+            const enrolled = await enrolledRes.json();
+
+            const activities = [];
+
+            // Add recent quiz completions (last 3)
+            if (Array.isArray(results) && results.length > 0) {
+                const sortedResults = results.sort((a, b) => {
+                    try {
+                        const dateA = new Date(`${a.dateTake} ${a.timeTake}`);
+                        const dateB = new Date(`${b.dateTake} ${b.timeTake}`);
+
+                        if (isNaN(dateA.getTime()) || isNaN(dateB.getTime())) {
+                            return 0;
+                        }
+
+                        return dateB - dateA;
+                    } catch (e) {
+                        return 0;
+                    }
+                }).slice(0, 3);
+
+                sortedResults.forEach(result => {
+                    const percentage = result.average > 0 ? Math.round((result.score / result.average) * 100) : 0;
+                    const icon = percentage >= 70 ? 'success' : percentage >= 50 ? 'warning' : 'danger';
+                    const iconSymbol = percentage >= 70 ? 'fa-check-circle' : percentage >= 50 ? 'fa-exclamation-circle' : 'fa-times-circle';
+
+                    let dateObj;
+                    try {
+                        dateObj = new Date(`${result.dateTake} ${result.timeTake}`);
+                        if (isNaN(dateObj.getTime())) {
+                            dateObj = new Date();
+                        }
+                    } catch (e) {
+                        dateObj = new Date();
+                    }
+
+                    activities.push({
+                        icon: icon,
+                        iconSymbol: iconSymbol,
+                        title: `Completed ${escapeHtml(result.quiz_title)}`,
+                        meta: `Score: ${percentage}% • ${formatTimeAgo(result.dateTake, result.timeTake)}`,
+                        date: dateObj
+                    });
+                });
+            }
+
+            // Add recent enrollments (last 2)
+            if (Array.isArray(enrolled) && enrolled.length > 0) {
+                const sortedEnrolled = enrolled.sort((a, b) => {
+                    return new Date(b.enrolled_at) - new Date(a.enrolled_at);
+                }).slice(0, 2);
+
+                sortedEnrolled.forEach(subject => {
+                    activities.push({
+                        icon: 'primary',
+                        iconSymbol: 'fa-book-open',
+                        title: `Enrolled in ${escapeHtml(subject.subject_name)}`,
+                        meta: formatTimeAgo(subject.enrolled_at.split('T')[0], subject.enrolled_at.split('T')[1]),
+                        date: new Date(subject.enrolled_at)
+                    });
+                });
+            }
+
+            // Sort all activities by date
+            activities.sort((a, b) => b.date - a.date);
+
+            // Display activities
+            if (activities.length === 0) {
+                activityList.innerHTML = `
+            <div class="activity-item">
+              <div class="activity-icon primary">
+                <i class="fas fa-info-circle"></i>
+              </div>
+              <div class="activity-content">
+                <p class="activity-title">No recent activity</p>
+                <p class="activity-meta">Start taking quizzes to see your activity here</p>
+              </div>
+            </div>
+          `;
+            } else {
+                activityList.innerHTML = activities.slice(0, 5).map(activity => `
+            <div class="activity-item">
+              <div class="activity-icon ${activity.icon}">
+                <i class="fas ${activity.iconSymbol}"></i>
+              </div>
+              <div class="activity-content">
+                <p class="activity-title">${activity.title}</p>
+                <p class="activity-meta">${activity.meta}</p>
+              </div>
+            </div>
+          `).join('');
+            }
+        } catch (err) {
+            console.error('Error loading recent activity:', err);
+            document.getElementById('activityList').innerHTML = `
+          <div class="activity-item">
+            <div class="activity-icon danger">
+              <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <div class="activity-content">
+              <p class="activity-title">Error loading activity</p>
+              <p class="activity-meta">Please refresh the page</p>
+            </div>
+          </div>
+        `;
+        }
+    }
+
+    function formatTimeAgo(dateStr, timeStr) {
+        try {
+            // Handle missing or invalid date/time
+            if (!dateStr) return 'Date unknown';
+
+            const date = new Date(`${dateStr} ${timeStr || ''}`);
+
+            // Check if date is valid
+            if (isNaN(date.getTime())) {
+                // Try alternate format
+                const altDate = new Date(dateStr);
+                if (isNaN(altDate.getTime())) {
+                    return dateStr; // Return original string if can't parse
+                }
+                // Use alternate date if it worked
+                const now = new Date();
+                const diffMs = now - altDate;
+                const diffMins = Math.floor(diffMs / 60000);
+                const diffHours = Math.floor(diffMs / 3600000);
+                const diffDays = Math.floor(diffMs / 86400000);
+
+                if (diffMins < 1) return 'Just now';
+                if (diffMins < 60) return `${diffMins} minute${diffMins > 1 ? 's' : ''} ago`;
+                if (diffHours < 24) return `${diffHours} hour${diffHours > 1 ? 's' : ''} ago`;
+                if (diffDays < 7) return `${diffDays} day${diffDays > 1 ? 's' : ''} ago`;
+
+                return altDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+            }
+
+            const now = new Date();
+            const diffMs = now - date;
+            const diffMins = Math.floor(diffMs / 60000);
+            const diffHours = Math.floor(diffMs / 3600000);
+            const diffDays = Math.floor(diffMs / 86400000);
+
+            if (diffMins < 1) return 'Just now';
+            if (diffMins < 60) return `${diffMins} minute${diffMins > 1 ? 's' : ''} ago`;
+            if (diffHours < 24) return `${diffHours} hour${diffHours > 1 ? 's' : ''} ago`;
+            if (diffDays < 7) return `${diffDays} day${diffDays > 1 ? 's' : ''} ago`;
+
+            return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        } catch (e) {
+            console.error('Error formatting time:', e);
+            return dateStr || 'Date unknown';
+        }
+    }
+
+    async function loadStatistics() {
+        try {
+            // Add loading state
+            const statsCards = document.querySelectorAll('.stat-card');
+            statsCards.forEach(card => card.style.opacity = '0.7');
+
+            // Fetch real-time statistics from server
+            const statsRes = await fetch(`/api/student_statistics/${encodeURIComponent(currentUser.username)}`);
+            const statsData = await statsRes.json();
+
+            // Update all statistics with real data
+            const enrolledCount = statsData.enrolledSubjects || 0;
+            const quizzesTaken = statsData.quizzesTaken || 0;
+            const avgScore = statsData.avgScore || 0;
+
+            // Animate the values
+            animateValue('enrolledCount', 0, enrolledCount, 1000);
+            animateValue('quizzesTaken', 0, quizzesTaken, 1000);
+            animateValue('avgScore', 0, avgScore, 1000, '%');
+
+            // Remove loading state
+            statsCards.forEach(card => card.style.opacity = '1');
+        } catch (err) {
+            console.error('Error loading statistics:', err);
+            // Set default values on error
+            document.getElementById('enrolledCount').textContent = '0';
+            document.getElementById('quizzesTaken').textContent = '0';
+            document.getElementById('avgScore').textContent = '0%';
+
+            // Remove loading state even on error
+            const statsCards = document.querySelectorAll('.stat-card');
+            statsCards.forEach(card => card.style.opacity = '1');
+        }
+    }
+
+    function animateValue(id, start, end, duration, suffix = '') {
+        const obj = document.getElementById(id);
+        const range = end - start;
+        const increment = range / (duration / 16);
+        let current = start;
+
+        const timer = setInterval(() => {
+            current += increment;
+            if ((increment > 0 && current >= end) || (increment < 0 && current <= end)) {
+                obj.textContent = Math.round(end) + suffix;
+                clearInterval(timer);
+            } else {
+                obj.textContent = Math.round(current) + suffix;
+            }
+        }, 16);
+    }
+</script>
+
+<script>
+    // 🧱 Disable browser back/forward arrows permanently while on this page
+    (function() {
+        // Push the current page into history once
+        history.pushState(null, null, location.href);
+
+        // Every time the user tries to go back or forward, stay here
+        window.onpopstate = function() {
+            history.pushState(null, null, location.href);
+        };
+
+        // Optional: also block keyboard navigation (Alt+← / Alt+→)
+        document.addEventListener("keydown", function(e) {
+            if (
+                (e.altKey && (e.key === "ArrowLeft" || e.key === "ArrowRight")) ||
+                (e.key === "Backspace" && e.target === document.body)
+            ) {
+                e.preventDefault();
+            }
+        });
+
+        // Optional: disable refresh shortcuts
+        document.addEventListener("keydown", function(e) {
+            if ((e.key === "F5") || (e.ctrlKey && e.key.toLowerCase() === "r")) {
+                e.preventDefault();
+            }
+        });
+    })();
+</script>
+
+
+</body>
+</html>

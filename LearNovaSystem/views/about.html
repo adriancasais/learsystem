@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About - Student Assessment System</title>
+    <link rel="stylesheet" href="../public/index.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="../../public/darkmode.js"></script>
+</head>
+<body>
+<nav class="navbar">
+    <div class="nav-brand">
+        <i class="fas fa-graduation-cap"></i>
+        <span>Learnova</span>
+    </div>
+    <div class="nav-links" id="navLinks">
+        <a href="index.html"><i class="fas fa-arrow-left"></i> Back to Home</a>
+        <a href="about.html" class="active"><i class="fas fa-info-circle"></i> About</a>
+    </div>
+
+</nav>
+
+<div class="container about">
+    <div class="about-section">
+        <h1>About Student Assessment System</h1>
+
+        <section class="about-content">
+            <div class="feature-card">
+                <i class="fas fa-graduation-cap feature-icon"></i>
+                <h2>Educational Platform</h2>
+                <p>Our interactive quiz system is designed to make learning engaging and fun. Create and participate in quizzes that help reinforce learning concepts.</p>
+            </div>
+
+            <div class="feature-card">
+                <i class="fas fa-gamepad feature-icon"></i>
+                <h2>Kahoot-Style Gaming</h2>
+                <p>Enjoy competitive learning with our Kahoot-inspired quiz format. Race against time and compete for high scores while learning!</p>
+            </div>
+
+            <div class="feature-card">
+                <i class="fas fa-chart-bar feature-icon"></i>
+                <h2>Track Progress</h2>
+                <p>Monitor your performance with detailed quiz results and progress tracking. Download your results for future reference.</p>
+            </div>
+        </section>
+
+        <section class="how-to-use">
+            <h2>How to Use</h2>
+            <div class="steps">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <h3>Create an Account</h3>
+                    <p>Sign up as an instructor or student to access all features.</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <h3>Create or Join Quizzes</h3>
+                    <p>Instructors can create quizzes, while students can participate in them.</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <h3>Track Your Progress</h3>
+                    <p>View and download your quiz results to monitor your learning journey.</p>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>
+
+<style>
+    .about-section {
+        max-width: 1200px;
+        margin: 2rem auto;
+        padding: 2rem;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .about-content {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 2rem;
+        margin: 2rem 0;
+    }
+
+    .feature-card {
+        padding: 2rem;
+        background: #f8f9fa;
+        border-radius: 8px;
+        text-align: center;
+        transition: transform 0.3s;
+    }
+
+    .feature-card:hover {
+        transform: translateY(-5px);
+    }
+
+    .feature-icon {
+        font-size: 3rem;
+        color: #2196F3;
+        margin-bottom: 1rem;
+    }
+
+    .how-to-use {
+        margin-top: 3rem;
+    }
+
+    .steps {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 2rem;
+        margin-top: 2rem;
+    }
+
+    .step {
+        position: relative;
+        padding: 2rem;
+        background: #f8f9fa;
+        border-radius: 8px;
+        text-align: center;
+    }
+
+    .step-number {
+        width: 40px;
+        height: 40px;
+        background: #2196F3;
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        font-weight: bold;
+        margin: 0 auto 1rem;
+    }
+
+    h1 {
+        text-align: center;
+        color: #333;
+        margin-bottom: 2rem;
+    }
+
+    h2 {
+        color: #2196F3;
+        margin-bottom: 1rem;
+    }
+
+    h3 {
+        color: #333;
+        margin-bottom: 0.5rem;
+    }
+
+    p {
+        color: #666;
+        line-height: 1.6;
+    }
+
+    @media (max-width: 768px) {
+        .about-section {
+            padding: 1rem;
+            margin: 1rem;
+        }
+
+        .about-content,
+        .steps {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<script>
+    function toggleMobileMenu() {
+        const navLinks = document.getElementById('navLinks');
+        navLinks.classList.toggle('active');
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - Assessment System</title>
+    <link rel="stylesheet" href="../../public/modern-theme.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="../../public/darkmode.js"></script>
+    <style>
+
+        /* Custom Notification System */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            min-width: 300px;
+            max-width: 400px;
+            padding: var(--space-4);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-xl);
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+            z-index: 9999;
+            animation: slideInRight 0.3s ease-out;
+        }
+
+        @keyframes slideInRight {
+            from { transform: translateX(400px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .notification.hide {
+            animation: slideOutRight 0.3s ease-out forwards;
+        }
+
+        @keyframes slideOutRight {
+            from { transform: translateX(0); opacity: 1; }
+            to { transform: translateX(400px); opacity: 0; }
+        }
+
+        .notification-error {
+            background: var(--danger-50);
+            border-left: 4px solid var(--danger-600);
+            color: var(--danger-700);
+        }
+
+        .notification-icon { font-size: 1.5rem; flex-shrink: 0; }
+        .notification-content { flex: 1; }
+        .notification-title { font-weight: 600; margin-bottom: var(--space-1); }
+        .notification-message { font-size: 0.875rem; opacity: 0.9; }
+        .notification-close {
+            background: none; border: none; font-size: 1.25rem;
+            cursor: pointer; color: inherit; opacity: 0.5;
+            transition: opacity var(--transition-fast);
+        }
+        .notification-close:hover { opacity: 1; }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logout-btn {
+            background: #ef4444;
+            border: none;
+            color: white;
+            padding: 0.65rem 1.25rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.95rem;
+            box-shadow: 0 2px 4px rgba(239, 68, 68, 0.2);
+        }
+        .logout-btn:hover {
+            background: #dc2626;
+            box-shadow: 0 4px 8px rgba(239, 68, 68, 0.3);
+            transform: translateY(-1px);
+        }
+
+        .btn-back {
+            background: white;
+            border: none;
+            color: #1e293b;
+            padding: 0.65rem 1.25rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.95rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        .btn-back:hover {
+            background: #f8fafc;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            margin: 0 !important;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 2rem auto;
+            padding: 1rem 2rem;
+        }
+
+        .dashboard-header {
+            background: #2563eb;
+            border-radius: 16px;
+            padding: 2.5rem 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .dashboard-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -10%;
+            width: 400px;
+            height: 400px;
+            background: transparent;
+            border-radius: 50%;
+            z-index: 0;
+        }
+
+        .dashboard-header::after {
+            content: '';
+            position: absolute;
+            bottom: -30%;
+            left: -5%;
+            width: 300px;
+            height: 300px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 50%;
+            z-index: 0;
+        }
+
+        .header-content {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+        }
+
+        .dashboard-header h1 {
+            font-size: 2.5rem;
+            color: white;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .welcome-text {
+            font-size: 1.1rem;
+            color: rgba(255, 255, 255, 0.95);
+            font-weight: 500;
+            margin-bottom: 0.75rem;
+        }
+
+        .subject-description-box {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            padding: 1rem 1.5rem;
+            margin-top: 1.5rem;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .subject-description-box p {
+            font-size: 1rem;
+            color: rgba(255, 255, 255, 0.9);
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        .dashboard-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.2rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            transition: transform 0.2s;
+        }
+        .stat-card:hover {
+            transform: translateY(-4px);
+        }
+        .stat-card i {
+            font-size: 1.8rem;
+            color: #3b82f6;
+            margin-bottom: 0.5rem;
+        }
+        .stat-card h3 {
+            font-size: 1rem;
+            color: #475569;
+        }
+        .stat-card p {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #1e293b;
+        }
+
+        .dashboard-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        .action-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+            transition: transform 0.2s;
+        }
+        .action-card:hover {
+            transform: translateY(-3px);
+        }
+        .action-card h2 {
+            font-size: 1.4rem;
+            margin-bottom: 1rem;
+            color: #1e293b;
+            border-left: 5px solid #3b82f6;
+            padding-left: 0.6rem;
+        }
+
+        /* Recent Quizzes */
+        .quiz-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        .quiz-item {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 1rem;
+            transition: background 0.2s, transform 0.2s;
+        }
+        .quiz-item:hover {
+            background: #f1f5f9;
+            transform: translateY(-2px);
+        }
+        .quiz-item h3 {
+            margin: 0;
+            color: #1e293b;
+            font-size: 1.1rem;
+        }
+        .quiz-item p {
+            margin: 0.4rem 0 1rem;
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+
+        /* Button styles */
+        .btn-primary {
+            background: #3b82f6;
+            border: none;
+            color: white;
+            padding: 0.75rem 1.2rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn-primary:hover {
+            background: #2563eb;
+        }
+        .btn-secondary {
+            background: #475569;
+            color: white;
+            border: none;
+            padding: 0.6rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+        .btn-secondary:hover {
+            background: #334155;
+        }
+
+        /* Performance Chart Placeholder */
+        .performance-chart {
+            height: 180px;
+            background: #f1f5f9;
+            border: 2px dashed #cbd5e1;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #94a3b8;
+            font-style: italic;
+            margin-bottom: 1rem;
+        }
+
+        /* Dialogs */
+        .quiz-code-dialog, .logout-dialog {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+        .dialog-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+        }
+        .dialog-content h2 {
+            color: #1e293b;
+            margin-bottom: 1rem;
+        }
+        .dialog-content input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1rem;
+            text-align: center;
+            text-transform: uppercase;
+            transition: border-color 0.2s;
+        }
+        .dialog-content input:focus {
+            outline: none;
+            border-color: #3b82f6;
+        }
+        .dialog-content input.error {
+            border-color: #ef4444;
+            background: #fef2f2;
+        }
+        .error-message {
+            color: #ef4444;
+            font-size: 0.875rem;
+            margin-top: 0.5rem;
+            display: none;
+            font-weight: 500;
+        }
+        .error-message.show {
+            display: block;
+        }
+        .dialog-buttons {
+            margin-top: 1.5rem;
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+        }
+
+        /* Shake Animation */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+        .shake {
+            animation: shake 0.4s;
+        }
+    </style>
+</head>
+<body>
+<div id="notificationContainer"></div>
+
+<nav class="navbar">
+    <div class="nav-brand">
+        <i class="fas fa-graduation-cap"></i>
+        <span>Student Assessment System</span>
+    </div>
+    <div class="nav-links" id="navLinks">
+        <button class="btn-back" onclick="window.location.href='student_home.html'">
+            <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </button>
+        <button class="logout-btn" onclick="openLogoutDialog()">
+            <i class="fas fa-sign-out-alt"></i> Logout
+        </button>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="dashboard-header">
+        <div class="header-content">
+            <h1 id="subjectTitle">Student Dashboard</h1>
+            <p class="welcome-text">Welcome, <span id="studentName">Student</span>! 👋</p>
+            <div class="subject-description-box">
+                <p id="subjectDescription">Loading subject information...</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="dashboard-stats">
+        <div class="stat-card">
+            <i class="fas fa-book"></i>
+            <h3>Available Quizzes</h3>
+            <p id="availableQuizCount">0</p>
+        </div>
+        <div class="stat-card">
+            <i class="fas fa-check-circle"></i>
+            <h3>Completed Quizzes</h3>
+            <p id="completedQuizCount">0</p>
+        </div>
+        <div class="stat-card">
+            <i class="fas fa-chart-line"></i>
+            <h3>Average Score</h3>
+            <p id="averageScore">0%</p>
+        </div>
+    </div>
+
+    <div class="dashboard-actions">
+        <div class="action-card">
+            <h2>Recent Quizzes</h2>
+            <div class="quiz-list" id="recentQuizzes">
+                <p>No quizzes available</p>
+            </div>
+            <button class="btn-primary" onclick="openQuizCodeDialog()">
+                <i class="fas fa-plus"></i> Take New Quiz
+            </button>
+        </div>
+
+        <div class="action-card">
+            <h2>Your Performance</h2>
+            <div class="performance-chart" id="performanceChart">
+                Performance chart coming soon...
+            </div>
+            <button class="btn-primary" onclick="location.href='my_results.html'">
+                <i class="fas fa-chart-bar"></i> View Detailed Results
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Dialogs -->
+<div id="quizCodeDialog" class="quiz-code-dialog">
+    <div class="dialog-content">
+        <h2><i class="fas fa-key"></i> Enter Quiz Code</h2>
+        <input type="text" id="quizCodeInput" placeholder="Enter your quiz code" maxlength="20">
+        <div class="error-message" id="quizCodeError">Invalid quiz code or quiz not available</div>
+        <div class="dialog-buttons">
+            <button onclick="submitQuizCode()" class="btn-primary">Submit</button>
+            <button onclick="closeQuizCodeDialog()" class="btn-secondary">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<div id="logoutDialog" class="logout-dialog">
+    <div class="dialog-content">
+        <h2><i class="fas fa-exclamation-triangle"></i> Logout Confirmation</h2>
+        <p>Are you sure you want to logout?</p>
+        <div class="dialog-buttons">
+            <button onclick="confirmLogout()" class="btn-primary">Yes</button>
+            <button onclick="closeLogoutDialog()" class="btn-secondary">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Custom Notification System
+    function showNotification(type, title, message) {
+        const container = document.getElementById('notificationContainer');
+        const notification = document.createElement('div');
+        notification.className = `notification notification-${type}`;
+
+        const icon = type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle';
+
+        notification.innerHTML = `
+            <div class="notification-icon"><i class="fas ${icon}"></i></div>
+            <div class="notification-content">
+                <div class="notification-title">${title}</div>
+                <div class="notification-message">${message}</div>
+            </div>
+            <button class="notification-close" onclick="this.parentElement.classList.add('hide')">
+                <i class="fas fa-times"></i>
+            </button>
+        `;
+
+        container.appendChild(notification);
+        setTimeout(() => {
+            notification.classList.add('hide');
+            setTimeout(() => notification.remove(), 300);
+        }, 5000);
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+        const user = JSON.parse(localStorage.getItem('currentUser'));
+        if (!user || user.actor !== 'student') {
+            localStorage.removeItem('currentUser');
+            window.location.href = '/';
+            return;
+        }
+
+        // Subject info from student_home view selection
+        const currentSubject = JSON.parse(localStorage.getItem('currentSubject'));
+        if (!currentSubject) {
+            window.location.href = 'student_home.html';
+            return;
+        }
+
+        // Header: show subject name + description
+        document.getElementById('studentName').textContent = user.name || user.username;
+        document.getElementById('subjectTitle').textContent = currentSubject.subject_name;
+        document.getElementById('subjectDescription').textContent = currentSubject.description || 'No description available.';
+
+        await loadSubjectDashboard(user.username, currentSubject.subject_name);
+    });
+
+    async function loadSubjectDashboard(username, subjectName) {
+        try {
+            // 🧠 Fetch all quizzes under this subject
+            const quizRes = await fetch(`/api/subject_quizzes/${encodeURIComponent(subjectName)}`);
+            const subjectQuizzes = await quizRes.json();
+
+            // 🧠 Fetch user's results (from backend)
+            const resRes = await fetch(`/api/get_results/${encodeURIComponent(username)}`);
+            const allResults = await resRes.json();
+
+            // Filter results by this subject only
+            const subjectResults = Array.isArray(allResults)
+                ? allResults.filter(r => (r.subject || '').toLowerCase() === subjectName.toLowerCase())
+                : [];
+
+            // 📊 Compute stats
+            const takenTitles = new Set(subjectResults.map(r => r.quiz_title));
+            const availableCount = Array.isArray(subjectQuizzes)
+                ? subjectQuizzes.filter(q => !takenTitles.has(q.quiz_title)).length
+                : 0;
+            const completedCount = subjectResults.length;
+            const avg = completedCount > 0
+                ? Math.round(subjectResults.reduce((sum, r) => sum + Number(r.average || 0), 0) / completedCount)
+                : 0;
+
+            // Update dashboard UI
+            document.getElementById('availableQuizCount').textContent = availableCount;
+            document.getElementById('completedQuizCount').textContent = completedCount;
+            document.getElementById('averageScore').textContent = `${avg}%`;
+
+            // 🕓 Recent quizzes
+            const recentList = document.getElementById('recentQuizzes');
+            if (!subjectResults.length) {
+                recentList.innerHTML = '<p>No quizzes taken yet</p>';
+            } else {
+                subjectResults.sort((a, b) => {
+                    try {
+                        const dateA = new Date(`${a.dateTake}T${a.timeTake}`);
+                        const dateB = new Date(`${b.dateTake}T${b.timeTake}`);
+
+                        if (isNaN(dateA.getTime()) || isNaN(dateB.getTime())) {
+                            return 0;
+                        }
+
+                        return dateB - dateA;
+                    } catch (e) {
+                        return 0;
+                    }
+                });
+
+                recentList.innerHTML = subjectResults.slice(0, 5).map(r => {
+                    let formattedDate = 'N/A';
+                    try {
+                        const dateObj = new Date(`${r.dateTake}T${r.timeTake}`);
+                        if (!isNaN(dateObj.getTime())) {
+                            formattedDate = dateObj.toLocaleString();
+                        } else {
+                            formattedDate = `${r.dateTake} ${r.timeTake}`;
+                        }
+                    } catch (e) {
+                        formattedDate = `${r.dateTake} ${r.timeTake}`;
+                    }
+
+                    return `
+                    <div class="quiz-item">
+                        <h3>${r.quiz_title}</h3>
+                        <p>Score: ${r.score} | Average: ${r.average}% | Taken on ${formattedDate}</p>
+                        <button class="btn-secondary" onclick="location.href='my_results.html'">
+                            <i class="fas fa-chart-bar"></i> View Results
+                        </button>
+                    </div>
+                    `;
+                }).join('');
+            }
+
+            // 📈 Performance chart
+            renderPerformanceChart(subjectResults);
+
+        } catch (err) {
+            console.error('❌ Error loading subject dashboard:', err);
+        }
+    }
+
+
+    function renderPerformanceChart(results) {
+        const container = document.getElementById('performanceChart');
+        container.innerHTML = '<canvas id="perfCanvas" height="180"></canvas>';
+        const ctx = document.getElementById('perfCanvas').getContext('2d');
+
+        const sorted = [...results].sort((a, b) => {
+            const da = new Date(`${a.dateTake}T${a.timeTake}`);
+            const db = new Date(`${b.dateTake}T${b.timeTake}`);
+            return da - db;
+        }).reverse();
+        const labels = sorted.map(r => r.quiz_title);
+        const data = sorted.map(r => Number(r.average || 0));
+
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels,
+                datasets: [{
+                    label: 'Average %',
+                    data,
+                    borderColor: '#3b82f6',
+                    backgroundColor: 'rgba(59,130,246,0.15)',
+                    fill: true,
+                    tension: 0.25,
+                    pointRadius: 3
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: { beginAtZero: true, max: 100 }
+                },
+                plugins: {
+                    legend: { display: false }
+                }
+            }
+        });
+    }
+
+    // Existing dialog + logout functions remain
+    function openLogoutDialog() {
+        document.getElementById('logoutDialog').style.display = 'flex';
+    }
+    function closeLogoutDialog() {
+        document.getElementById('logoutDialog').style.display = 'none';
+    }
+    function confirmLogout() {
+        localStorage.removeItem('currentUser');
+        window.location.href = 'index.html';
+    }
+
+    function openQuizCodeDialog() {
+        document.getElementById('quizCodeDialog').style.display = 'flex';
+        document.getElementById('quizCodeInput').focus();
+        // Reset error state
+        document.getElementById('quizCodeInput').classList.remove('error');
+        document.getElementById('quizCodeError').classList.remove('show');
+    }
+    function closeQuizCodeDialog() {
+        document.getElementById('quizCodeDialog').style.display = 'none';
+        document.getElementById('quizCodeInput').value = '';
+        document.getElementById('quizCodeInput').classList.remove('error');
+        document.getElementById('quizCodeError').classList.remove('show');
+    }
+    async function submitQuizCode() {
+        const input = document.getElementById('quizCodeInput');
+        const errorMsg = document.getElementById('quizCodeError');
+        const code = (input.value || '').trim().toUpperCase();
+
+        if (!code) {
+            input.classList.add('error');
+            errorMsg.textContent = 'Please enter a quiz code';
+            errorMsg.classList.add('show');
+            input.classList.add('shake');
+            setTimeout(() => input.classList.remove('shake'), 400);
+            return;
+        }
+
+        const user = JSON.parse(localStorage.getItem('currentUser'));
+        const currentSubject = JSON.parse(localStorage.getItem('currentSubject'));
+
+        try {
+            const res = await fetch(
+                `/api/quiz/${encodeURIComponent(code)}?subject=${encodeURIComponent(currentSubject.subject_name)}&section=${encodeURIComponent(user.section)}&student=${encodeURIComponent(user.username)}`
+            );
+
+            if (res.status === 403) {
+                // ⚠️ Already taken
+                showNotification('error', 'Quiz Already Taken', 'You have already taken this quiz. You cannot retake it.');
+                closeQuizCodeDialog();
+                return;
+            }
+
+            if (res.status === 404) {
+                input.classList.add('error');
+                errorMsg.textContent = 'Invalid quiz code or quiz not available';
+                errorMsg.classList.add('show');
+                input.classList.add('shake');
+                setTimeout(() => input.classList.remove('shake'), 400);
+                return;
+            }
+
+            const quizzes = await res.json();
+
+            if (Array.isArray(quizzes) && quizzes.length > 0) {
+                // ✅ Go to quiz page
+                localStorage.setItem('currentQuiz', JSON.stringify(quizzes[0]));
+                closeQuizCodeDialog();
+                window.location.href = 'take_quiz.html';
+            } else {
+                input.classList.add('error');
+                errorMsg.textContent = 'Invalid quiz code or not available';
+                errorMsg.classList.add('show');
+            }
+        } catch (err) {
+            console.error('❌ Error submitting quiz code:', err);
+            showNotification('error', 'Server Error', 'Something went wrong while checking your quiz code.');
+        }
+    }
+
+
+</script>
+</body>
+

@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recent Activity - Instructor</title>
+    <link rel="stylesheet" href="../../public/index.css">
+    <link rel="stylesheet" href="../../public/activity-styles.css" />
+    <link rel="stylesheet" href="../../public/logout.css" />
+    <!-- Excel Export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+    <!-- PDF Export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="../../public/nav.css">
+    <style>
+        /* 🔹 Section Filter Styling */
+        .section-filter {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            margin-bottom: 1rem;
+            gap: 10px;
+        }
+        .section-filter label {
+            font-weight: 600;
+            color: var(--secondary-color);
+        }
+        .section-filter select {
+            padding: 6px 10px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            font-size: 14px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+<nav class="navbar">
+    <div class="nav-brand">
+        <i class="fas fa-graduation-cap"></i>
+        <span>Interactive Quiz System</span>
+    </div>
+    <div class="nav-links" id="navLinks">
+        <a href="#" onclick="goToInstructorHome(event)">
+            <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+</nav>
+
+<div class="container">
+    <h1><i class="fas fa-clock"></i> Recent Activity</h1>
+
+    <!-- 🔹 Section Filter Dropdown -->
+    <div class="section-filter">
+        <label for="sectionSelect"><i class="fas fa-layer-group"></i> Section:</label>
+        <select id="sectionSelect">
+            <option value="">All Sections</option>
+            <option value="BSCS-1A">BSCS-1A</option>
+            <option value="BSCS-1B">BSCS-1B</option>
+            <option value="BSCS-1C">BSCS-1C</option>
+            <option value="BSCS-1D">BSCS-1D</option>
+        </select>
+    </div>
+
+    <div class="export-buttons" style="display: flex; gap: 10px; margin-bottom: 15px;">
+        <button id="exportExcel" class="export-btn" style="background-color: #22c55e; color: white; padding: 8px 14px; border: none; border-radius: 6px; cursor: pointer;">
+            <i class="fas fa-file-excel"></i> Export Excel
+        </button>
+        <button id="exportPDF" class="export-btn" style="background-color: #ef4444; color: white; padding: 8px 14px; border: none; border-radius: 6px; cursor: pointer;">
+            <i class="fas fa-file-pdf"></i> Export PDF
+        </button>
+    </div>
+
+
+    <table id="activityTable">
+        <thead>
+        <tr>
+            <th>Gmail</th>
+            <th>Quiz Title</th>
+            <th>Score</th>
+            <th>Average</th>
+            <th>Date Submitted</th>
+            <th>Time</th>
+        </tr>
+        </thead>
+        <tbody>
+        <!-- Activities will load here -->
+        </tbody>
+    </table>
+
+    <div class="no-activity" id="noActivity" style="display: none;">
+        No recent activity yet.
+    </div>
+</div>
+
+<!-- Logout Dialog -->
+<div id="logoutDialog" class="logout-dialog">
+    <div class="dialog-content">
+        <h2><i class="fas fa-exclamation-triangle"></i> Logout Confirmation</h2>
+        <p>Are you sure you want to logout?</p>
+        <div class="dialog-buttons">
+            <button onclick="confirmLogout()" style="background: #ef4444; color: white;">Yes, Logout</button>
+            <button onclick="closeLogoutDialog()" style="background: #475569; color: white;">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    function goToInstructorHome(event) {
+        event.preventDefault();
+        const user = JSON.parse(localStorage.getItem("currentUser") || "{}");
+        if (user.actor === "instructor") {
+            window.location.href = "instructor_home.html";
+        } else {
+            alert("Access denied. Only instructors can access this page.");
+            window.location.href = "../../index.html";
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+        const tableBody = document.querySelector('#activityTable tbody');
+        const noActivity = document.getElementById('noActivity');
+        const sectionSelect = document.getElementById('sectionSelect');
+
+        // ✅ Get the currently logged-in instructor
+        const currentUser = JSON.parse(localStorage.getItem("currentUser") || "{}");
+        if (!currentUser.username) {
+            alert("Please log in as an instructor first.");
+            window.location.href = "index.html";
+            return;
+        }
+
+        const instructor = currentUser.username;
+        const subject = localStorage.getItem("currentSubject") || ""; // make sure subject is stored earlier
+
+        // 🔹 Load available sections for this instructor + subject
+        async function loadSections() {
+            try {
+                const res = await fetch(`/api/sections_by_instructor_subject?instructor=${encodeURIComponent(instructor)}&subject=${encodeURIComponent(subject)}`);
+                const sections = await res.json();
+                if (Array.isArray(sections) && sections.length > 0) {
+                    sections.forEach(sec => {
+                        const opt = document.createElement("option");
+                        opt.value = sec.section;
+                        opt.textContent = sec.section;
+                        sectionSelect.appendChild(opt);
+                    });
+                }
+            } catch (err) {
+                console.error("Error loading sections:", err);
+            }
+        }
+
+        // 🔹 Load recent activities
+        async function loadActivities(section = "") {
+            try {
+                tableBody.innerHTML = "";
+                noActivity.style.display = "none";
+
+                let url = `/api/recent_activity?instructor=${encodeURIComponent(instructor)}`;
+                if (section) url += `&section=${encodeURIComponent(section)}`;
+
+                const res = await fetch(url);
+                const data = await res.json();
+
+                if (!Array.isArray(data) || data.length === 0) {
+                    noActivity.style.display = 'block';
+                    return;
+                }
+
+                data.forEach(r => {
+                    // Format date properly - handle various date formats
+                    let formattedDate = 'N/A';
+                    if (r.dateTake) {
+                        try {
+                            const dateObj = new Date(r.dateTake);
+                            if (!isNaN(dateObj.getTime())) {
+                                // Valid date - format as MM/DD/YYYY
+                                formattedDate = dateObj.toLocaleDateString('en-US', {
+                                    year: 'numeric',
+                                    month: '2-digit',
+                                    day: '2-digit'
+                                });
+                            } else {
+                                // If Date object fails, try to use the raw value
+                                formattedDate = r.dateTake;
+                            }
+                        } catch (e) {
+                            formattedDate = r.dateTake || 'N/A';
+                        }
+                    }
+
+                    const row = `
+                        <tr>
+                            <td>${r.student || "Unknown"}</td>
+                            <td>${r.quiz_title}</td>
+                            <td>${r.score}</td>
+                            <td>${r.average}%</td>
+                            <td>${formattedDate}</td>
+                            <td>${r.timeTake || 'N/A'}</td>
+                        </tr>
+                    `;
+                    tableBody.insertAdjacentHTML('beforeend', row);
+                });
+            } catch (err) {
+                console.error("Error loading recent activity:", err);
+                noActivity.style.display = 'block';
+            }
+        }
+
+        // 🔹 Filter when section changes
+        sectionSelect.addEventListener("change", e => {
+            loadActivities(e.target.value);
+        });
+
+        // Initialize
+        await loadSections();
+        await loadActivities();
+    });
+
+    // ✅ Export table to Excel
+    document.getElementById("exportExcel").addEventListener("click", () => {
+        const table = document.getElementById("activityTable");
+        const wb = XLSX.utils.table_to_book(table, { sheet: "Recent Activity" });
+        XLSX.writeFile(wb, "Recent_Activity.xlsx");
+    });
+
+    // ✅ Export table to PDF
+    document.getElementById("exportPDF").addEventListener("click", () => {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF("landscape");
+
+        doc.text("Instructor Recent Activity Report", 14, 15);
+        doc.autoTable({
+            html: "#activityTable",
+            startY: 20,
+            styles: { fontSize: 8 },
+            headStyles: { fillColor: [41, 128, 185] },
+        });
+
+        doc.save("Recent_Activity.pdf");
+    });
+
+
+</script>
+
+</body>
+</html>

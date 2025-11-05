@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LearNova - Modern Learning Management System</title>
+    <link rel="stylesheet" href="../public/modern-theme.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="../../public/darkmode.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const currentUser = localStorage.getItem("currentUser");
+            if (currentUser) {
+                const user = JSON.parse(currentUser);
+                if (user.actor === "instructor") {
+                    window.location.href = "instructor_home.html";
+                } else if (user.actor === "student") {
+                    window.location.href = "student_home.html";
+                }
+            }
+        });
+    </script>
+    <style>
+        .landing-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-10);
+            align-items: center;
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: var(--space-10) var(--space-7);
+        }
+
+        .landing-left {
+            animation: slideUp 0.8s ease-out;
+        }
+
+        .landing-right {
+            animation: slideUp 0.8s ease-out 0.2s backwards;
+        }
+
+        .auth-card {
+            background: white;
+            border-radius: var(--radius-2xl);
+            box-shadow: var(--shadow-2xl);
+            padding: var(--space-8);
+            max-width: 520px;
+            margin: 0 auto;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .auth-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: var(--primary-600);
+            background-size: 200% 100%;
+            animation: none;
+        }
+
+        .auth-tabs {
+            display: flex;
+            gap: var(--space-2);
+            margin-bottom: var(--space-7);
+            background: var(--neutral-100);
+            border-radius: var(--radius-xl);
+            padding: var(--space-2);
+        }
+
+        .auth-tab {
+            flex: 1;
+            padding: var(--space-4);
+            background: none;
+            border: none;
+            border-radius: var(--radius-lg);
+            cursor: pointer;
+            font-weight: 700;
+            color: var(--neutral-600);
+            transition: all var(--transition-base);
+            font-size: var(--text-base);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-2);
+        }
+
+        .auth-tab.active {
+            background: white;
+            color: var(--primary-600);
+            box-shadow: var(--shadow-md);
+            transform: scale(1.02);
+        }
+
+
+        /* Custom Toast Notification System - Enhanced */
+        #toastContainer {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-3);
+            pointer-events: none;
+        }
+
+        .toast {
+            min-width: 320px;
+            max-width: 400px;
+            padding: var(--space-5);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-2xl);
+            display: flex;
+            align-items: flex-start;
+            gap: var(--space-4);
+            backdrop-filter: blur(16px);
+            animation: slideInRight 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            pointer-events: auto;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .toast::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+        }
+
+        .toast.hide {
+            animation: slideOutRight 0.3s ease-in forwards;
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(450px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideOutRight {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(450px);
+                opacity: 0;
+            }
+        }
+
+        .toast-success {
+            background: rgba(34, 197, 94, 0.95);
+            color: white;
+        }
+
+        .toast-success::before {
+            background: rgba(255, 255, 255, 0.8);
+        }
+
+        .toast-error {
+            background: rgba(239, 68, 68, 0.95);
+            color: white;
+        }
+
+        .toast-error::before {
+            background: rgba(255, 255, 255, 0.8);
+        }
+
+        .toast-warning {
+            background: rgba(245, 158, 11, 0.95);
+            color: white;
+        }
+
+        .toast-warning::before {
+            background: rgba(255, 255, 255, 0.8);
+        }
+
+        .toast-info {
+            background: rgba(59, 130, 246, 0.95);
+            color: white;
+        }
+
+        .toast-info::before {
+            background: rgba(255, 255, 255, 0.8);
+        }
+
+        .toast-icon {
+            font-size: 1.5rem;
+            flex-shrink: 0;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: var(--radius-full);
+        }
+
+        .toast-content {
+            flex: 1;
+            padding-top: 2px;
+        }
+
+        .toast-title {
+            font-weight: 700;
+            margin-bottom: var(--space-2);
+            font-size: var(--text-base);
+            color: white;
+        }
+
+        .toast-message {
+            font-size: var(--text-sm);
+            opacity: 0.95;
+            line-height: 1.5;
+            color: rgba(255, 255, 255, 0.95);
+        }
+
+        .toast-close {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            width: 28px;
+            height: 28px;
+            border-radius: var(--radius-full);
+            cursor: pointer;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all var(--transition-fast);
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .toast-close:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: rotate(90deg);
+        }
+
+        .toast-progress {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 3px;
+            background: rgba(255, 255, 255, 0.4);
+            animation: progressBar 5s linear forwards;
+            border-radius: 0 0 0 var(--radius-xl);
+        }
+
+        @keyframes progressBar {
+            from { width: 100%; }
+            to { width: 0%; }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 1;
+                transform: translateY(0);
+            }
+            to {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+        }
+
+        /* Mobile responsive */
+        @media (max-width: 480px) {
+            #toastContainer {
+                left: 10px;
+                right: 10px;
+                top: 10px;
+            }
+
+            .toast {
+                min-width: auto;
+                width: 100%;
+            }
+        }
+
+        .check-features {
+            margin-top: var(--space-7);
+        }
+
+        .check-item {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+            margin-bottom: var(--space-4);
+            padding: var(--space-4);
+            background: rgba(59, 130, 246, 0.05);
+            border-radius: var(--radius-lg);
+            transition: all var(--transition-base);
+        }
+
+        .check-item:hover {
+            background: rgba(59, 130, 246, 0.1);
+            transform: translateX(8px);
+        }
+
+        .check-item i {
+            font-size: 1.5rem;
+            color: var(--success-600);
+        }
+
+        .check-item span {
+            font-weight: 600;
+            color: var(--neutral-800);
+        }
+
+
+    </style>
+</head>
+<body>
+
+    <!-- Toast Notification Container -->
+    <div id="toastContainer"></div>
+
+<!-- Navigation -->
+<nav class="navbar">
+    <div class="nav-brand">
+        <i class="fas fa-graduation-cap"></i>
+        <span>LearNova</span>
+    </div>
+    <div class="nav-links">
+        <a href="index.html" class="active">Home</a>
+        <a href="about.html">About</a>
+    </div>
+</nav>
+
+<!-- Main Content -->
+<div class="landing-grid" style="margin-top: var(--space-7);">
+    <!-- Left Side - Info -->
+    <div class="landing-left">
+        <h2 class="mb-4" style="font-size: var(--text-4xl); line-height: 1.1;">Welcome to the Future of <span style="color: var(--primary-600); font-weight: 800;">Learning</span></h2>
+        <p style="font-size: var(--text-lg); color: var(--neutral-600); line-height: 1.8; margin-bottom: var(--space-6);">
+            LearNova is a comprehensive learning management system designed for educators and students.
+            Create engaging quizzes, track progress, and enhance the learning experience with our
+            intuitive platform.
+        </p>
+
+        <div class="check-features">
+            <div class="check-item">
+                <i class="fas fa-check-circle"></i>
+                <span>Easy to Use Interface</span>
+            </div>
+            <div class="check-item">
+                <i class="fas fa-check-circle"></i>
+                <span>Real-time Results & Analytics</span>
+            </div>
+            <div class="check-item">
+                <i class="fas fa-check-circle"></i>
+                <span>Secure & Reliable Platform</span>
+            </div>
+            <div class="check-item">
+                <i class="fas fa-check-circle"></i>
+                <span>Collaborative Learning Environment</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Side - Auth Forms -->
+    <div class="landing-right">
+        <div class="auth-card">
+            <div class="auth-tabs">
+                <button class="auth-tab active" onclick="switchTab('login')">
+                    <i class="fas fa-sign-in-alt"></i> Login
+                </button>
+                <button class="auth-tab" onclick="switchTab('register')">
+                    <i class="fas fa-user-plus"></i> Register
+                </button>
+            </div>
+            <!-- LOGIN FORM -->
+            <div id="login-form" class="tab-content active">
+                <h3 class="mb-4">Welcome Back!</h3>
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label class="form-label"><i class="fas fa-envelope"></i> Gmail</label>
+                        <input type="email" id="login-username" name="username" class="form-input" placeholder="yourname@gmail.com" required />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label"><i class="fas fa-lock"></i> Password</label>
+                        <input type="password" id="login-password" name="password" class="form-input" placeholder="Enter your password" required />
+                    </div>
+                    <div id="login-error" class="form-error" style="display: none;"></div>
+                    <button type="submit" class="btn btn-primary w-full">
+                        <i class="fas fa-sign-in-alt"></i> Login
+                    </button>
+                </form>
+
+                <!-- FORGOT PASSWORD LINK & MODAL -->
+                <div style="text-align: right; margin-top: 8px;">
+                    <a href="#" id="forgot-link" style="font-size: 0.9rem; color: var(--primary-600); text-decoration: underline;">Forgot password?</a>
+                </div>
+
+                <!-- Hidden modal -->
+                <div id="forgot-modal" style="display:none; position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); z-index:1000; align-items:center; justify-content:center;">
+                    <div style="background:white; padding:24px; border-radius:16px; width:360px; max-width:90%; box-shadow: 0 4px 20px rgba(0,0,0,0.2); text-align:center; animation: fadeIn 0.3s;">
+                        <h3 style="margin-bottom:12px;">Reset Password</h3>
+                        <div id="forgot-step1">
+                            <input type="email" id="fp-email" class="form-input" placeholder="Enter your Gmail" required />
+                            <button id="fp-send" class="btn btn-primary w-full" style="margin-top:10px;">Send OTP</button>
+                        </div>
+
+                        <div id="forgot-step2" style="display:none;">
+                            <input type="text" id="fp-code" class="form-input" placeholder="Enter 6-digit code" maxlength="6" />
+                            <button id="fp-verify" class="btn btn-secondary w-full" style="margin-top:10px;">Verify Code</button>
+                        </div>
+
+                        <div id="forgot-step3" style="display:none;">
+                            <input type="password" id="fp-newpass" class="form-input" placeholder="Enter new password" />
+                            <button id="fp-reset" class="btn btn-success w-full" style="margin-top:10px;">Reset Password</button>
+                        </div>
+
+                        <p id="fp-status" style="margin-top:10px; font-size:0.9rem;"></p>
+                        <button id="fp-close" class="btn btn-outline w-full" style="margin-top:12px;">Close</button>
+                    </div>
+                </div>
+
+
+            </div>
+
+            <!-- REGISTER FORM -->
+            <div id="register-form" class="tab-content">
+                <h3 class="mb-4">Create Account</h3>
+
+                <!-- Step 1: Collect details and send code -->
+                <form id="registerForm">
+                    <div class="form-group">
+                        <label class="form-label"><i class="fas fa-user"></i> Full Name</label>
+                        <input type="text" id="reg-name" class="form-input" placeholder="e.g. juan dela cruz" required />
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label"><i class="fas fa-envelope"></i> Gmail Account</label>
+                        <input type="email" id="reg-email" class="form-input" placeholder="yourname@gmail.com" required />
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label"><i class="fas fa-user-tag"></i> I am a</label>
+                        <select id="reg-role" class="form-select" required>
+                            <option value="student">Student</option>
+                            <option value="instructor">Instructor</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group" id="section-group">
+                        <label class="form-label"><i class="fas fa-users"></i> Section</label>
+                        <select id="reg-section" class="form-select">
+                            <option value="BSCS-1A">BSCS-1A</option>
+                            <option value="BSCS-1B">BSCS-1B</option>
+                            <option value="BSCS-1C">BSCS-1C</option>
+                            <option value="BSCS-1D">BSCS-1D</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label"><i class="fas fa-lock"></i> Password</label>
+                        <input type="password" id="reg-password" class="form-input" placeholder="Create a password" required />
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label"><i class="fas fa-lock"></i> Confirm Password</label>
+                        <input type="password" id="reg-password2" class="form-input" placeholder="Re-enter your password" required />
+
+                    </div>
+
+
+                    <div id="register-error" class="form-error" style="display: none;"></div>
+
+                    <!-- send-code / verify-code controls -->
+                    <div id="verification-controls" style="margin-bottom:12px;">
+                        <button type="button" id="send-code-btn" class="btn btn-outline w-full">Send Verification Code</button>
+                        <div id="code-entry" style="display:none; margin-top:10px;">
+                            <input type="text" id="reg-code" class="form-input" placeholder="Enter verification code" maxlength="6" />
+                            <button type="button" id="verify-code-btn" class="btn btn-secondary w-full" style="margin-top:8px;">Verify Code</button>
+                        </div>
+                        <div id="verify-status" style="display:none; margin-top:8px;"></div>
+                    </div>
+
+                    <button type="submit" id="create-account-btn" class="btn btn-primary w-full" disabled>
+                        <i class="fas fa-user-plus"></i> Create Account
+                    </button>
+                </form>
+            </div>
+        </div>
+   </div>
+
+<script>
+
+    // FORGOT PASSWORD FLOW
+    const forgotLink = document.getElementById("forgot-link");
+    const modal = document.getElementById("forgot-modal");
+    const sendBtn = document.getElementById("fp-send");
+    const verifyBtn = document.getElementById("fp-verify");
+    const resetBtn = document.getElementById("fp-reset");
+    const closeBtn = document.getElementById("fp-close");
+    const emailInput = document.getElementById("fp-email");
+    const codeInput = document.getElementById("fp-code");
+    const newPassInput = document.getElementById("fp-newpass");
+    const step1 = document.getElementById("forgot-step1");
+    const step2 = document.getElementById("forgot-step2");
+    const step3 = document.getElementById("forgot-step3");
+    const statusText = document.getElementById("fp-status");
+
+    let verifiedEmail = null;
+    let sentCode = null;
+
+    forgotLink.addEventListener("click", e => {
+        e.preventDefault();
+        modal.style.display = "flex";
+    });
+
+    closeBtn.addEventListener("click", () => {
+        modal.style.display = "none";
+        step1.style.display = "block";
+        step2.style.display = "none";
+        step3.style.display = "none";
+        emailInput.value = "";
+        codeInput.value = "";
+        newPassInput.value = "";
+        statusText.textContent = "";
+    });
+
+    sendBtn.addEventListener("click", async () => {
+        const email = emailInput.value.trim().toLowerCase();
+        if (!email || !email.endsWith("@gmail.com")) {
+            showToast('error', 'Invalid Gmail', 'Please enter a valid Gmail address.');
+            return;
+        }
+        sendBtn.textContent = "Sending...";
+        sendBtn.disabled = true;
+        try {
+            const res = await fetch("/api/forgot-password/send", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email })
+            });
+            const data = await res.json();
+            if (data.success) {
+                showToast('success', 'OTP Sent', 'Check your Gmail for the code.');
+
+                verifiedEmail = email;
+                step1.style.display = "none";
+                step2.style.display = "block";
+            } else {
+                showToast('error', 'Failed', data.error || "Unable to send code.");
+            }
+        } catch (err) {
+            showToast('error', 'Error', err.message);
+        } finally {
+            sendBtn.textContent = "Send OTP";
+            sendBtn.disabled = false;
+        }
+    });
+
+    verifyBtn.addEventListener("click", async () => {
+        const code = codeInput.value.trim();
+        if (!verifiedEmail || !code) {
+            showToast('error', 'Missing Fields', 'Enter your Gmail and OTP code.');
+            return;
+        }
+        verifyBtn.textContent = "Verifying...";
+        verifyBtn.disabled = true;
+        try {
+            const res = await fetch("/api/forgot-password/verify", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email: verifiedEmail, code })
+            });
+            const data = await res.json();
+            if (data.success) {
+                showToast('success', 'Verified', 'You may now reset your password.');
+                step2.style.display = "none";
+                step3.style.display = "block";
+            } else {
+                showToast('error', 'Invalid Code', data.error || "Incorrect OTP.");
+            }
+        } catch (err) {
+            showToast('error', 'Error', err.message);
+        } finally {
+            verifyBtn.textContent = "Verify Code";
+            verifyBtn.disabled = false;
+        }
+    });
+
+    resetBtn.addEventListener("click", async () => {
+        const newPassword = newPassInput.value.trim();
+        const code = codeInput.value.trim();
+        if (!verifiedEmail || !code || !newPassword) {
+            showToast('error', 'Missing Fields', 'Please fill out all fields.');
+            return;
+        }
+        resetBtn.textContent = "Resetting...";
+        resetBtn.disabled = true;
+        try {
+            const res = await fetch("/api/forgot-password/reset", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email: verifiedEmail, code, newPassword })
+            });
+            const data = await res.json();
+            if (data.success) {
+                showToast('success', 'Password Reset', 'You can now log in with your new password.');
+                modal.style.display = "none";
+            } else {
+                showToast('error', 'Failed', data.error || "Could not reset password.");
+            }
+        } catch (err) {
+            showToast('error', 'Error', err.message);
+        } finally {
+            resetBtn.textContent = "Reset Password";
+            resetBtn.disabled = false;
+        }
+    });
+
+    document.addEventListener("DOMContentLoaded", () => {
+        const roleSelect = document.getElementById("reg-role");
+        const sectionGroup = document.getElementById("section-group");
+        function toggleSection() {
+            if (roleSelect.value === "student") {
+                sectionGroup.style.display = "block";
+                document.getElementById("reg-section").required = true;
+            } else {
+                sectionGroup.style.display = "none";
+                document.getElementById("reg-section").required = false;
+            }
+        }
+        roleSelect.addEventListener("change", toggleSection);
+        toggleSection();
+    });
+
+    // LOGIN (unchanged flow except placeholder label)
+    document.getElementById("loginForm").addEventListener("submit", async e => {
+        e.preventDefault();
+        const username = document.getElementById("login-username").value.trim().toLowerCase();
+        const password = document.getElementById("login-password").value.trim();
+        const errorDiv = document.getElementById("login-error");
+
+        const res = await fetch("/api/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ username, password })
+        });
+        const data = await res.json();
+
+        if (res.status === 429) {
+            showToast('warning', 'Too Many Attempts', data.error);
+            return;
+        }
+
+        if (data.success) {
+            showToast('success', 'Login Successful! 🎉', 'Welcome back! Redirecting to your dashboard...');
+            localStorage.setItem("currentUser", JSON.stringify({
+                username: data.user.username,
+                actor: data.user.actor,
+                section: data.user.section || null,
+                name: data.user.name || ""
+            }));
+            setTimeout(() => {
+                if (data.user.actor === "admin") {
+                    window.location.href = "admin_dashboard.html";
+                } else if (data.user.actor === "instructor") {
+                    window.location.href = "instructor_home.html";
+                } else if (data.user.actor === "student") {
+                    window.location.href = "student_home.html";
+                }
+            }, 1000);
+
+        } else {
+            showToast('error', 'Login Failed', data.error || 'Unable to login. Please check your credentials and try again.');
+            errorDiv.textContent = data.error || "Unable to login. Please try again.";
+            errorDiv.style.display = "block";
+        }
+    });
+
+    // REGISTER flow with verification
+    (() => {
+        const sendBtn = document.getElementById("send-code-btn");
+        const verifyBtn = document.getElementById("verify-code-btn");
+        const codeEntry = document.getElementById("code-entry");
+        const verifyStatus = document.getElementById("verify-status");
+        const createBtn = document.getElementById("create-account-btn");
+        const regForm = document.getElementById("registerForm");
+        const regError = document.getElementById("register-error");
+
+        let verifiedEmail = null;
+
+        sendBtn.addEventListener("click", async () => {
+            regError.style.display = "none";
+            const email = document.getElementById("reg-email").value.trim().toLowerCase();
+            if (!email || !email.endsWith("@gmail.com")) {
+                showToast('error', 'Invalid Gmail', 'Please enter a valid Gmail address (example@gmail.com).');
+                return;
+            }
+            sendBtn.disabled = true;
+            sendBtn.textContent = "Sending...";
+            try {
+                const res = await fetch("/api/send-code", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ email })
+                });
+                const data = await res.json();
+
+                if (data.alreadyRegistered) {
+                    // ✅ If the Gmail already has an account
+                    showToast('warning', 'Account Exists', 'This Gmail is already registered. Please log in instead.');
+                    // Optional: auto-switch to Login tab
+                    document.getElementById('loginTab').click();
+                    return;
+                }
+
+                if (res.ok && data.success) {
+                    showToast('success', 'Code Sent', 'A verification code was sent to your Gmail. Please check your inbox (or spam).');
+                    codeEntry.style.display = "block";
+                    verifyStatus.style.display = "none";
+                } else {
+                    throw new Error(data.error || 'Failed to send code');
+                }
+            } catch (err) {
+                showToast('error', 'Send Failed', err.message || 'Unable to send verification code.');
+            } finally {
+                sendBtn.disabled = false;
+                sendBtn.textContent = "Send Verification Code";
+            }
+        });
+
+        verifyBtn.addEventListener("click", async () => {
+            const email = document.getElementById("reg-email").value.trim().toLowerCase();
+            const code = document.getElementById("reg-code").value.trim();
+            if (!email || !code) {
+                showToast('error', 'Missing Fields', 'Please provide your Gmail and the verification code.');
+                return;
+            }
+            verifyBtn.disabled = true;
+            verifyBtn.textContent = "Verifying...";
+            try {
+                const res = await fetch("/api/verify-code", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ email, code })
+                });
+                const data = await res.json();
+                if (res.ok && data.success) {
+                    verifiedEmail = email;
+                    verifyStatus.style.display = "block";
+                    verifyStatus.style.color = "green";
+                    verifyStatus.textContent = "Email verified ✔️";
+                    showToast('success', 'Verified', 'Your email is verified. You can now create your account.');
+                    createBtn.disabled = false;
+                } else {
+                    verifiedEmail = null;
+                    verifyStatus.style.display = "block";
+                    verifyStatus.style.color = "red";
+                    verifyStatus.textContent = data.error || "Invalid code";
+                    showToast('error', 'Verification Failed', data.error || 'Invalid verification code.');
+                    createBtn.disabled = true;
+                }
+            } catch (err) {
+                showToast('error', 'Verification Error', err.message || 'Unable to verify code.');
+            } finally {
+                verifyBtn.disabled = false;
+                verifyBtn.textContent = "Verify Code";
+            }
+        });
+
+        regForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            regError.style.display = "none";
+
+            const name = document.getElementById("reg-name").value.trim();
+            const email = document.getElementById("reg-email").value.trim().toLowerCase();
+            const actor = document.getElementById("reg-role").value;
+            const section = actor === "student" ? document.getElementById("reg-section").value : null;
+            const password = document.getElementById("reg-password").value.trim();
+            const rePassword = document.getElementById("reg-password2").value.trim();
+
+            if (!verifiedEmail || verifiedEmail !== email) {
+                showToast('error', 'Email Not Verified', 'Please verify your Gmail with the verification code before creating an account.');
+                return;
+            }
+
+            if (password !== rePassword) {
+                showToast('error', 'Password Mismatch', 'Passwords do not match. Please try again.');
+                regError.textContent = "Passwords do not match.";
+                regError.style.display = "block";
+                return;
+            }
+
+            // Submit registration (username will be email)
+            createBtn.disabled = true;
+            createBtn.textContent = "Creating...";
+            try {
+                const res = await fetch("/api/register", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ name, section, username: email, password, actor })
+                });
+                const data = await res.json();
+                if (res.ok && data.success) {
+                    showToast('success', 'Account Created! 🎉', 'Please login using your Gmail and password.');
+                    regForm.reset();
+                    document.getElementById("code-entry").style.display = "none";
+                    document.getElementById("verify-status").style.display = "none";
+                    document.getElementById("create-account-btn").disabled = true;
+                    // auto switch to login and prefill email
+                    switchTab('login');
+                    document.getElementById("login-username").value = email;
+                    document.getElementById("login-password").focus();
+                } else {
+                    throw new Error(data.error || 'Registration failed');
+                }
+            } catch (err) {
+                showToast('error', 'Registration Failed', err.message || 'Unable to create account.');
+                regError.textContent = err.message || "Unable to complete registration.";
+                regError.style.display = "block";
+            } finally {
+                createBtn.disabled = false;
+                createBtn.textContent = "Create Account";
+            }
+        });
+    })();
+</script>
+
+<script>
+    // Enhanced Custom Toast Notification System (single, fixed)
+    function showToast(type, title, message) {
+        const container = document.getElementById('toastContainer');
+        // kung gusto mo mag-stack ng maraming toasts, tanggalin ang next line
+        container.innerHTML = ""; // <-- burahin muna ang lumang toast para laging isa lang
+
+        const toast = document.createElement('div');
+        toast.className = `toast toast-${type}`;
+
+        // Icon based on type
+        let icon = 'fa-info-circle';
+        if (type === 'success') icon = 'fa-check-circle';
+        else if (type === 'error') icon = 'fa-times-circle';
+        else if (type === 'warning') icon = 'fa-exclamation-triangle';
+
+        toast.innerHTML = `
+      <div class="toast-icon">
+        <i class="fas ${icon}"></i>
+      </div>
+      <div class="toast-content">
+        <div class="toast-title">${title}</div>
+        <div class="toast-message">${message}</div>
+      </div>
+      <button class="toast-close" onclick="this.parentElement.classList.add('hide')">
+        <i class="fas fa-times"></i>
+      </button>
+      <div class="toast-progress"></div>
+    `;
+
+        container.appendChild(toast);
+
+        // Auto remove after 5 seconds
+        setTimeout(() => {
+            toast.classList.add('hide');
+            setTimeout(() => toast.remove(), 300);
+        }, 5000);
+    }
+    // Switch tab
+    function switchTab(tab) {
+        document.querySelectorAll(".auth-tab").forEach(btn => btn.classList.remove("active"));
+        document.querySelectorAll(".tab-content").forEach(form => form.classList.remove("active"));
+
+        if (tab === 'login') {
+            document.querySelector(".auth-tab:nth-child(1)").classList.add("active");
+            document.getElementById("login-form").classList.add("active");
+            // Clear login error when switching
+            document.getElementById("login-error").style.display = "none";
+        } else {
+            document.querySelector(".auth-tab:nth-child(2)").classList.add("active");
+            document.getElementById("register-form").classList.add("active");
+            // Clear register error when switching
+            document.getElementById("register-error").style.display = "none";
+        }
+    }
+
+    // LOGIN
+    document.getElementById("loginForm").addEventListener("submit", async e => {
+        e.preventDefault();
+        const username = document.getElementById("login-username").value.trim().toLowerCase();
+        const password = document.getElementById("login-password").value.trim();
+        const loginBtn = document.querySelector("#loginForm button[type='submit']");
+        const errorDiv = document.getElementById("login-error");
+
+        loginBtn.disabled = true;
+        loginBtn.style.opacity = "0.6";
+
+        try {
+            const res = await fetch("/api/login", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ username, password })
+            });
+            const data = await res.json();
+
+            if (res.status === 429) {
+                showToast('warning', 'Too Many Attempts', data.error);
+                const match = (data.error || "").match(/(\d+)\s*s/);
+                const seconds = match ? parseInt(match[1]) : 10;
+                handleLoginLock(seconds);
+                return;
+            }
+
+            if (data.success) {
+                showToast('success', 'Login Successful! 🎉', 'Redirecting...');
+                localStorage.setItem("currentUser", JSON.stringify({
+                    username: data.user.username,
+                    actor: data.user.actor,
+                    section: data.user.section || null,
+                    name: data.user.name || ""
+                }));
+                setTimeout(() => {
+                    if (data.user.actor === "admin") {
+                        window.location.href = "admin_dashboard.html";
+                    } else if (data.user.actor === "instructor") {
+                        window.location.href = "instructor_home.html";
+                    } else {
+                        window.location.href = "student_home.html";
+                    }
+                }, 1000);
+            } else {
+                showToast('error', 'Login Failed', data.error || 'Invalid credentials');
+                errorDiv.textContent = data.error || "Invalid login.";
+                errorDiv.style.display = "block";
+                loginBtn.disabled = false;
+                loginBtn.style.opacity = "1";
+            }
+        } catch (err) {
+            showToast('error', 'Error', err.message);
+            loginBtn.disabled = false;
+            loginBtn.style.opacity = "1";
+        }
+    });
+
+
+    // REGISTER
+    document.getElementById("registerForm").addEventListener("submit", async e => {
+        e.preventDefault();
+        const name = document.getElementById("reg-name").value.trim();
+        const actor = document.getElementById("reg-role").value;
+        const section = actor === "student" ? document.getElementById("reg-section").value : null;
+        const username = document.getElementById("reg-username").value.trim();
+        const password = document.getElementById("reg-password").value.trim();
+        const rePassword = document.getElementById("reg-password2").value.trim();
+        const errorDiv = document.getElementById("register-error");
+
+        if (password !== rePassword) {
+            showToast('error', 'Password Mismatch', 'Passwords do not match. Please try again.');
+            errorDiv.textContent = "Passwords do not match.";
+            errorDiv.style.display = "block";
+            return;
+        }
+
+        const res = await fetch("/api/register", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name, section, username, password, actor })
+        });
+
+        const data = await res.json();
+        if (data.success) {
+            // Clear form
+            document.getElementById("registerForm").reset();
+            errorDiv.style.display = "none";
+
+            // Show success toast
+            showToast('success', 'Account Created Successfully! 🎉', 'Your account has been created. Please login to continue.');
+
+            // Switch to login tab after short delay
+            setTimeout(() => {
+                switchTab('login');
+                // Pre-fill username in login form
+                document.getElementById("login-username").value = username;
+                document.getElementById("login-username").focus();
+
+                // Show a subtle message
+                const loginForm = document.getElementById("login-form");
+                const welcomeMsg = document.createElement('div');
+                welcomeMsg.className = 'welcome-message';
+                welcomeMsg.innerHTML = '<i class="fas fa-check-circle"></i> Account created! Please login with your credentials.';
+                welcomeMsg.style.cssText = `
+                    background: var(--success-50);
+                    color: var(--success-800);
+                    padding: var(--space-4);
+                    border-radius: var(--radius-lg);
+                    margin-bottom: var(--space-5);
+                    display: flex;
+                    align-items: center;
+                    gap: var(--space-3);
+                    border-left: 4px solid var(--success-600);
+                    animation: slideDown 0.4s ease-out;
+                    font-size: var(--text-sm);
+                    font-weight: 500;
+                `;
+
+                // Remove any existing welcome message
+                const existingMsg = loginForm.querySelector('.welcome-message');
+                if (existingMsg) existingMsg.remove();
+
+                // Insert at the beginning of login form
+                loginForm.insertBefore(welcomeMsg, loginForm.firstChild);
+
+                // Remove message after 5 seconds
+                setTimeout(() => {
+                    welcomeMsg.style.animation = 'slideUp 0.3s ease-in forwards';
+                    setTimeout(() => welcomeMsg.remove(), 300);
+                }, 5000);
+            }, 1500);
+        } else {
+            showToast('error', 'Registration Failed', data.error || 'Unable to create account. Please try again.');
+            errorDiv.textContent = data.error || "Unable to complete registration.";
+            errorDiv.style.display = "block";
+        }
+    });
+</script>
+
+    <script>
+        const currentUser = localStorage.getItem('currentUser');
+        if (currentUser) {
+            const user = JSON.parse(currentUser);
+            if (user.actor === 'student') window.location.href = 'views/student/student_home.html';
+            if (user.actor === 'instructor') window.location.href = 'views/instructor/instructor_home.html';
+        }
+    </script>
+
+    <script>
+        // Disable refresh while login is locked
+        let isLocked = false;
+
+        // Listen for the lock response from server (status 429)
+        async function handleLoginLock(duration) {
+            isLocked = true;
+            const loginBtn = document.querySelector('#loginForm button[type="submit"]');
+            const userInput = document.getElementById('login-username');
+            const passInput = document.getElementById('login-password');
+
+            // Disable form controls
+            loginBtn.disabled = true;
+            loginBtn.style.opacity = "0.5";
+            userInput.disabled = true;
+            passInput.disabled = true;
+
+            let remaining = duration;
+            const originalText = loginBtn.innerText;
+            const countdown = setInterval(() => {
+                loginBtn.innerText = `Wait ${remaining--}s...`;
+                if (remaining <= 0) {
+                    clearInterval(countdown);
+                    loginBtn.disabled = false;
+                    loginBtn.style.opacity = "1";
+                    userInput.disabled = false;
+                    passInput.disabled = false;
+                    loginBtn.innerText = originalText;
+                    isLocked = false;
+                }
+            }, 1000);
+        }
+
+        // Intercept refresh keys
+        window.addEventListener("keydown", (e) => {
+            if (isLocked && ((e.key === "F5") || (e.ctrlKey && e.key.toLowerCase() === "r"))) {
+                e.preventDefault();
+                alert("Login is locked. Please wait for the countdown to finish before refreshing.");
+            }
+        });
+
+        // Also block right-click refresh menu during lock
+        window.addEventListener("beforeunload", (e) => {
+            if (isLocked) {
+                e.preventDefault();
+                e.returnValue = "";
+            }
+        });
+
+        // ✅ Handle Login Lock Countdown (persists even after refresh)
+        function handleLoginLock(seconds) {
+            const loginBtn = document.querySelector("#loginForm button[type='submit']");
+            const usernameInput = document.getElementById("login-username");
+            const passwordInput = document.getElementById("login-password");
+
+            const endTime = Date.now() + seconds * 1000;
+            localStorage.setItem("loginLock", endTime);
+
+            loginBtn.disabled = true;
+            loginBtn.style.opacity = "0.5";
+            usernameInput.disabled = true;
+            passwordInput.disabled = true;
+
+            const countdown = setInterval(() => {
+                const remaining = Math.ceil((endTime - Date.now()) / 1000);
+                if (remaining <= 0) {
+                    clearInterval(countdown);
+                    localStorage.removeItem("loginLock");
+                    loginBtn.disabled = false;
+                    loginBtn.style.opacity = "1";
+                    usernameInput.disabled = false;
+                    passwordInput.disabled = false;
+                    loginBtn.innerHTML = `<i class="fas fa-sign-in-alt"></i> Login`;
+                } else {
+                    loginBtn.innerHTML = `Please wait ${remaining}s`;
+                }
+            }, 1000);
+        }
+
+        // ✅ Restore countdown if still active (after refresh)
+        window.addEventListener("load", () => {
+            const lockEnd = localStorage.getItem("loginLock");
+            if (lockEnd) {
+                const remaining = Math.ceil((lockEnd - Date.now()) / 1000);
+                if (remaining > 0) {
+                    handleLoginLock(remaining);
+                } else {
+                    localStorage.removeItem("loginLock");
+                }
+            }
+        });
+
+
+        // 🚫 Disable refresh shortcuts while locked
+        window.addEventListener("keydown", (e) => {
+            const lockEnd = localStorage.getItem("loginLock");
+            if (lockEnd && Date.now() < lockEnd) {
+                if (e.key === "F5" || (e.ctrlKey && e.key.toLowerCase() === "r")) {
+                    e.preventDefault();
+                    showToast('warning', 'Please Wait', 'Login is temporarily disabled. Wait for the countdown to finish.');
+                }
+            }
+        });
+
+
+    </script>
+</body>
+</html>

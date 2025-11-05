@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Subject - Assessment System</title>
+    <link rel="stylesheet" href="../../public/logout.css" />
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="../../public/nav.css">
+    <script src="../../public/darkmode.js"></script>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: "Poppins", sans-serif;
+            background-color: #f1f5f9;
+        }
+
+        /* NAVIGATION */
+        .navbar {
+            background: #1e293b;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .btn-nav {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 0.6rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+
+        .btn-nav:hover { background: #2563eb; }
+
+        .logout-btn {
+            background: #ef4444;
+            border: none;
+            color: white;
+            padding: 0.6rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.2s ease;
+        }
+
+        .logout-btn:hover { background: #dc2626; }
+
+        /* CONTAINER */
+        .container {
+            max-width: 75%;
+            margin: 70px auto;
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+        }
+
+        h1 {
+            text-align: center;
+            color: #1e293b;
+            margin-bottom: 1.5rem;
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        label {
+            font-weight: 600;
+            color: #475569;
+        }
+
+        input[type="text"],
+        textarea {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        input:focus,
+        textarea:focus {
+            border-color: #3b82f6;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .form-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .btn-primary {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 0.8rem 1.2rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-primary:hover { background: #2563eb; }
+
+        .btn-secondary {
+            background: #475569;
+            color: white;
+            border: none;
+            padding: 0.8rem 1.2rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .btn-secondary:hover { background: #334155; }
+
+        .success-message,
+        .error-message {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+            text-align: center;
+            font-weight: 600;
+            display: none;
+        }
+
+        .success-message { background: #dcfce7; color: #166534; }
+        .error-message { background: #fee2e2; color: #b91c1c; }
+
+        /* TABLE */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            margin-top: 2rem;
+        }
+
+        th, td {
+            padding: 0.9rem 1rem;
+            text-align: left;
+        }
+
+        th {
+            background: #1e293b;
+            color: white;
+            font-weight: 600;
+        }
+
+        tr:nth-child(even) { background: #f8fafc; }
+
+        td { color: #475569; }
+
+        .action-btn {
+            border: none;
+            border-radius: 6px;
+            padding: 0.4rem 0.8rem;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .btn-edit { background: #3b82f6; color: white; }
+        .btn-edit:hover { background: #2563eb; }
+
+        .btn-delete { background: #ef4444; color: white; }
+        .btn-delete:hover { background: #dc2626; }
+
+        .no-data {
+            text-align: center;
+            color: #64748b;
+            font-style: italic;
+            padding: 1rem;
+        }
+    </style>
+</head>
+
+<body>
+<nav class="navbar">
+    <div class="nav-brand">
+        <i class="fas fa-chalkboard-teacher"></i>
+        <span>Instructor Panel</span>
+    </div>
+    <div class="nav-links">
+        <button class="btn-nav" onclick="window.location.href='instructor_home.html'">
+            <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </button>
+    </div>
+</nav>
+
+<div class="container" id="formContainer">
+    <h1 id="formTitle">Create a New Subject</h1>
+
+    <form id="subjectForm">
+        <label>Subject Name</label>
+        <input type="text" id="subjectName" placeholder="e.g. Computer Programming 1" required>
+
+        <label>Description</label>
+        <textarea id="subjectDesc" placeholder="Brief description..." required></textarea>
+
+        <div class="form-buttons">
+            <button type="reset" class="btn-secondary" onclick="cancelEdit()"><i class="fas fa-undo"></i> Cancel</button>
+            <button type="submit" class="btn-primary" id="saveBtn"><i class="fas fa-save"></i> Save Subject</button>
+        </div>
+    </form>
+
+    <div id="successMsg" class="success-message">✅ Subject successfully added!</div>
+    <div id="errorMsg" class="error-message">⚠️ Please fill out all fields correctly.</div>
+
+    <table>
+        <thead>
+        <tr>
+            <th>Subject Name</th>
+            <th>Instructor</th>
+            <th>Description</th>
+            <th>Actions</th>
+        </tr>
+        </thead>
+        <tbody id="subjectBody">
+        <tr><td colspan="4" class="no-data">Loading subjects...</td></tr>
+        </tbody>
+    </table>
+</div>
+
+<script>
+    const form = document.getElementById("subjectForm");
+    const subjectBody = document.getElementById("subjectBody");
+    const successMsg = document.getElementById("successMsg");
+    const errorMsg = document.getElementById("errorMsg");
+
+    const currentUser = JSON.parse(localStorage.getItem("currentUser"));
+    if (!currentUser || currentUser.actor !== "instructor") {
+        alert("Unauthorized access!");
+        window.location.href = "../../index.html";
+    }
+
+    const instructorName = currentUser.username;
+
+    // ✅ Fetch subjects by current instructor
+    async function fetchSubjects() {
+        const res = await fetch(`/api/subjects/${instructorName}`);
+        const data = await res.json();
+        renderSubjects(data);
+    }
+
+    function renderSubjects(subjects) {
+        if (!subjects || subjects.length === 0) {
+            subjectBody.innerHTML = '<tr><td colspan="4" class="no-data">No subjects created yet.</td></tr>';
+            return;
+        }
+
+        subjectBody.innerHTML = subjects.map(s => `
+        <tr>
+          <td>${s.subject_name}</td>
+          <td>${instructorName}</td>
+          <td>${s.description}</td>
+          <td>
+            <button class="action-btn btn-delete" onclick="deleteSubject(${s.subject_id})"><i class="fas fa-trash"></i></button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // ✅ Add subject
+    form.addEventListener("submit", async e => {
+        e.preventDefault();
+        const name = document.getElementById("subjectName").value.trim();
+        const description = document.getElementById("subjectDesc").value.trim();
+
+        if (!name || !description) {
+            errorMsg.style.display = "block";
+            return;
+        }
+
+        const payload = {
+            subject_name: name,
+            description,
+            instructor: instructorName
+        };
+
+        const res = await fetch("/api/subjects", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+        });
+
+        const data = await res.json();
+        if (data.success) {
+            successMsg.style.display = "block";
+            form.reset();
+            fetchSubjects();
+            setTimeout(() => successMsg.style.display = "none", 1500);
+        } else {
+            // Display the specific error message from the server
+            errorMsg.textContent = `⚠️ ${data.error || "Error saving subject"}`;
+            errorMsg.style.display = "block";
+            setTimeout(() => errorMsg.style.display = "none", 3000); // Show error for 3 seconds
+        }
+    });
+
+    // ✅ Delete subject
+    async function deleteSubject(id) {
+        if (!confirm("Are you sure you want to delete this subject?")) return;
+        await fetch(`/api/subjects/${id}`, { method: "DELETE" });
+        fetchSubjects();
+    }
+
+    function cancelEdit() {
+        form.reset();
+        errorMsg.style.display = "none";
+    }
+
+    // ✅ Initialize
+    fetchSubjects();
+</script>
+</body>
+</html>

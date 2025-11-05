@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Toast Notification Demo - LearNova</title>
+    <link rel="stylesheet" href="../public/modern-theme.css">
+    <link rel="stylesheet" href="../public/toast.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        .demo-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: var(--space-8);
+        }
+
+        .demo-section {
+            margin-bottom: var(--space-8);
+        }
+
+        .button-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--space-4);
+            margin-top: var(--space-5);
+        }
+
+        .demo-btn {
+            padding: var(--space-4) var(--space-6);
+            border: none;
+            border-radius: var(--radius-xl);
+            font-weight: 600;
+            font-size: var(--text-base);
+            cursor: pointer;
+            transition: all var(--transition-base);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-2);
+        }
+
+        .code-block {
+            background: var(--neutral-900);
+            color: #a9b7c6;
+            padding: var(--space-5);
+            border-radius: var(--radius-lg);
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: var(--text-sm);
+            margin-top: var(--space-4);
+        }
+
+        .demo-success { background: var(--success-600); color: white; }
+        .demo-success:hover { background: var(--success-700); transform: translateY(-2px); }
+
+        .demo-error { background: var(--danger-600); color: white; }
+        .demo-error:hover { background: var(--danger-700); transform: translateY(-2px); }
+
+        .demo-warning { background: var(--warning-600); color: white; }
+        .demo-warning:hover { background: var(--warning-700); transform: translateY(-2px); }
+
+        .demo-info { background: var(--info-600); color: white; }
+        .demo-info:hover { background: var(--info-700); transform: translateY(-2px); }
+    </style>
+</head>
+<body>
+    <div id="toastContainer"></div>
+
+    <nav class="navbar">
+        <div class="nav-brand">
+            <i class="fas fa-graduation-cap"></i>
+            <span>LearNova</span>
+        </div>
+        <div class="nav-links">
+            <a href="index.html"><i class="fas fa-arrow-left"></i> Back to Home</a>
+        </div>
+    </nav>
+
+    <div class="demo-container">
+        <div class="card">
+            <h1>🎉 Custom Toast Notification Demo</h1>
+            <p>Click the buttons below to see different toast notification styles in action!</p>
+        </div>
+
+        <div class="demo-section card">
+            <h2>Basic Toast Types</h2>
+            <p>Four beautiful toast types for different scenarios</p>
+            
+            <div class="button-grid">
+                <button class="demo-btn demo-success" onclick="Toast.success('Success! 🎉', 'This is a success message')">
+                    <i class="fas fa-check-circle"></i> Success Toast
+                </button>
+                
+                <button class="demo-btn demo-error" onclick="Toast.error('Error! ❌', 'This is an error message')">
+                    <i class="fas fa-times-circle"></i> Error Toast
+                </button>
+                
+                <button class="demo-btn demo-warning" onclick="Toast.warning('Warning! ⚠️', 'This is a warning message')">
+                    <i class="fas fa-exclamation-triangle"></i> Warning Toast
+                </button>
+                
+                <button class="demo-btn demo-info" onclick="Toast.info('Info! ℹ️', 'This is an info message')">
+                    <i class="fas fa-info-circle"></i> Info Toast
+                </button>
+            </div>
+
+            <div class="code-block">
+Toast.success('Success! 🎉', 'This is a success message');
+Toast.error('Error! ❌', 'This is an error message');
+Toast.warning('Warning! ⚠️', 'This is a warning message');
+Toast.info('Info! ℹ️', 'This is an info message');
+            </div>
+        </div>
+
+        <div class="demo-section card">
+            <h2>Real-World Examples</h2>
+            <p>Common use cases in LearNova system</p>
+            
+            <div class="button-grid">
+                <button class="demo-btn demo-success" onclick="showToast('success', 'Login Successful! 🎉', 'Welcome back! Redirecting to dashboard...')">
+                    Login Success
+                </button>
+                
+                <button class="demo-btn demo-error" onclick="showToast('error', 'Login Failed ❌', 'Invalid credentials. Please try again.')">
+                    Login Failed
+                </button>
+                
+                <button class="demo-btn demo-success" onclick="showToast('success', 'Quiz Submitted! ✅', 'Your answers have been recorded successfully.')">
+                    Quiz Submitted
+                </button>
+                
+                <button class="demo-btn demo-warning" onclick="showToast('warning', 'Session Expiring ⏰', 'Your session will expire in 5 minutes.')">
+                    Session Warning
+                </button>
+                
+                <button class="demo-btn demo-info" onclick="showToast('info', 'New Feature! 💡', 'Check out our new analytics dashboard.')">
+                    New Feature
+                </button>
+                
+                <button class="demo-btn demo-error" onclick="showToast('error', 'Password Mismatch ❌', 'Passwords do not match. Please try again.')">
+                    Password Error
+                </button>
+            </div>
+        </div>
+
+        <div class="demo-section card">
+            <h2>Custom Durations</h2>
+            <p>Control how long toasts stay visible</p>
+            
+            <div class="button-grid">
+                <button class="demo-btn demo-info" onclick="showToast('info', 'Quick Message ⚡', 'This disappears in 2 seconds', 2000)">
+                    2 Second Toast
+                </button>
+                
+                <button class="demo-btn demo-info" onclick="showToast('info', 'Normal Message 📝', 'This disappears in 5 seconds (default)')">
+                    5 Second Toast
+                </button>
+                
+                <button class="demo-btn demo-info" onclick="showToast('info', 'Long Message 📖', 'This stays for 10 seconds to give you time to read', 10000)">
+                    10 Second Toast
+                </button>
+            </div>
+
+            <div class="code-block">
+// 2 seconds
+showToast('info', 'Quick Message ⚡', '...', 2000);
+
+// 5 seconds (default)
+showToast('info', 'Normal Message 📝', '...');
+
+// 10 seconds
+showToast('info', 'Long Message 📖', '...', 10000);
+            </div>
+        </div>
+
+        <div class="demo-section card">
+            <h2>Multiple Toasts</h2>
+            <p>Stack multiple notifications at once</p>
+            
+            <button class="demo-btn demo-success" style="width: 100%;" onclick="showMultiple()">
+                <i class="fas fa-layer-group"></i> Show Multiple Toasts
+            </button>
+
+            <div class="code-block">
+function showMultiple() {
+    Toast.success('First Toast 1️⃣', 'This appears first');
+    setTimeout(() => Toast.info('Second Toast 2️⃣', 'This appears after 500ms'), 500);
+    setTimeout(() => Toast.warning('Third Toast 3️⃣', 'This appears after 1s'), 1000);
+    setTimeout(() => Toast.error('Fourth Toast 4️⃣', 'This appears after 1.5s'), 1500);
+}
+            </div>
+        </div>
+
+        <div class="demo-section card">
+            <h2>Features</h2>
+            <ul style="line-height: 2; color: var(--neutral-700);">
+                <li>✨ <strong>Beautiful gradients</strong> with blur effects</li>
+                <li>🎨 <strong>4 types</strong>: Success, Error, Warning, Info</li>
+                <li>⚡ <strong>Smooth animations</strong> with bounce effect</li>
+                <li>📱 <strong>Fully responsive</strong> on all devices</li>
+                <li>⏱️ <strong>Auto-dismiss</strong> with progress bar</li>
+                <li>❌ <strong>Manual close</strong> with rotating × button</li>
+                <li>📚 <strong>Stacking support</strong> for multiple toasts</li>
+                <li>♿ <strong>Accessible</strong> with reduced motion support</li>
+                <li>🎯 <strong>No dependencies</strong> - pure JS & CSS</li>
+            </ul>
+        </div>
+
+        <div class="card" style="background: linear-gradient(135deg, var(--primary-50), white);">
+            <h2>Ready to Use!</h2>
+            <p>The toast system is already integrated into your LearNova system. Just call the functions anywhere in your JavaScript:</p>
+            
+            <div class="code-block">
+// Simple usage
+showToast('success', 'Title', 'Message');
+
+// Or use shortcuts
+Toast.success('Title', 'Message');
+Toast.error('Title', 'Message');
+Toast.warning('Title', 'Message');
+Toast.info('Title', 'Message');
+            </div>
+        </div>
+    </div>
+
+    <script src="../public/toast.js"></script>
+    <script>
+        function showMultiple() {
+            Toast.success('First Toast 1️⃣', 'This appears first');
+            setTimeout(() => Toast.info('Second Toast 2️⃣', 'This appears after 500ms'), 500);
+            setTimeout(() => Toast.warning('Third Toast 3️⃣', 'This appears after 1 second'), 1000);
+            setTimeout(() => Toast.error('Fourth Toast 4️⃣', 'This appears after 1.5 seconds'), 1500);
+        }
+    </script>
+</body>
+</html>

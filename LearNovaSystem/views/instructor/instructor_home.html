@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Instructor Home - LearNova System</title>
+    <link rel="stylesheet" href="../../public/modern-theme.css" />
+    <link rel="stylesheet" href="../../public/logout.css" />
+    <link rel="stylesheet" href="../../public/dashboard.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+    <link rel="stylesheet" href="../../public/nav.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="../../public/darkmode.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: var(--font-sans);
+            background: #fafbfc;
+        }
+
+        .dashboard-header {
+            background: white;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 3rem 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .dashboard-header-content {
+            max-width: 1280px;
+            margin: 0 auto;
+        }
+
+        .dashboard-header h1 {
+            color: #0f172a;
+            margin-bottom: 0.5rem;
+            font-size: 2rem;
+            font-weight: 700;
+            letter-spacing: -0.025em;
+        }
+
+        .dashboard-header p {
+            color: #64748b;
+            font-size: 1rem;
+            font-weight: 400;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 2rem 4rem;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: var(--space-8);
+        }
+
+        .page-header h1 {
+            color: var(--neutral-900);
+            font-size: var(--text-3xl);
+            margin-bottom: var(--space-2);
+        }
+
+        .page-header p {
+            color: var(--neutral-600);
+            font-size: var(--text-base);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #0f172a;
+            margin: 0;
+            letter-spacing: -0.025em;
+        }
+
+        .search-actions {
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+            flex: 1;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+        }
+
+        .search-input {
+            flex: 1;
+            min-width: 280px;
+            max-width: 400px;
+            padding: 0.625rem 1rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+            outline: none;
+            transition: all 0.2s;
+            font-family: var(--font-sans);
+            background: white;
+        }
+
+        .search-input:focus { 
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .create-subject-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.625rem 1.25rem;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .create-subject-btn:hover {
+            background: #1d4ed8;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+        }
+
+        .subject-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1.5rem;
+            justify-content: center;
+        }
+
+        .subject-card {
+            background: white;
+            border-radius: 0.75rem;
+            box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1);
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: all 0.2s;
+            border: 1px solid #f1f5f9;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .subject-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: #2563eb;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .subject-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            border-color: #e2e8f0;
+        }
+
+        .subject-card:hover::before {
+            opacity: 1;
+        }
+
+        .subject-top {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .subject-icon {
+            background: #eff6ff;
+            color: #2563eb;
+            width: 52px;
+            height: 52px;
+            border-radius: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+
+        .subject-info h3 {
+            margin: 0;
+            color: #0f172a;
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+            letter-spacing: -0.025em;
+        }
+
+        .subject-info .instructor-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.125rem 0.625rem;
+            background: #f1f5f9;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            color: #64748b;
+            font-weight: 500;
+        }
+
+        .subject-description {
+            color: #64748b;
+            font-size: 0.875rem;
+            line-height: 1.5;
+            margin-bottom: 1rem;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .stat-card {
+            transition: none;
+        }
+
+        .subject-bottom {
+            margin-top: auto;
+            text-align: right;
+        }
+
+        .btn-view {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 0.625rem 1.25rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+            font-size: 0.875rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-view:hover {
+            background: #1d4ed8;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+        }
+
+        .no-subjects {
+            text-align: center;
+            color: #94a3b8;
+            font-style: italic;
+            margin-top: 3rem;
+            padding: 3rem;
+        }
+
+        @media (max-width: 768px) {
+            .subject-grid {
+                grid-template-columns: 1fr;
+            }
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            .container {
+                padding: 0 1rem 2rem;
+            }
+            .dashboard-header {
+                padding: 2rem 1rem;
+            }
+            .dashboard-header h1 {
+                font-size: 1.5rem;
+            }
+            .section-header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .search-actions {
+                flex-direction: column;
+                width: 100%;
+            }
+            .search-input {
+                max-width: 100%;
+            }
+            .create-subject-btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<nav class="navbar">
+    <div class="nav-brand">
+        <i class="fas fa-graduation-cap"></i>
+        <span>LearNova</span>
+    </div>
+    <div class="nav-links" id="navLinks">
+        <a href="instructor_home.html" class="active">Dashboard</a>
+        <button class="btn btn-danger btn-sm" onclick="openLogoutDialog()">
+            <i class="fas fa-sign-out-alt"></i> Logout
+        </button>
+    </div>
+</nav>
+
+<!-- Dashboard Header -->
+<div class="dashboard-header">
+    <div class="dashboard-header-content">
+        <h1><i class="fas fa-chalkboard-teacher"></i> Welcome Back, <span id="instructorNameHeader">Instructor</span></h1>
+        <p>Manage your subjects and create engaging learning experiences</p>
+    </div>
+</div>
+
+<!-- Logout Dialog -->
+<div id="logoutDialog" class="logout-dialog">
+    <div class="dialog-content">
+        <h2><i class="fas fa-exclamation-triangle"></i> Logout Confirmation</h2>
+        <p>Are you sure you want to logout?</p>
+        <div class="dialog-buttons">
+            <button onclick="confirmLogout()" style="background: #ef4444; color: white;">Yes, Logout</button>
+            <button onclick="closeLogoutDialog()" style="background: #475569; color: white;">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    function openLogoutDialog() {
+        document.getElementById('logoutDialog').style.display = 'flex';
+    }
+    function closeLogoutDialog() {
+        document.getElementById('logoutDialog').style.display = 'none';
+    }
+    function confirmLogout() {
+        localStorage.removeItem('currentUser');
+        window.location.href = 'index.html';
+    }
+</script>
+
+<div class="container">
+    <!-- Statistics Cards -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-card-icon primary">
+          <i class="fas fa-book"></i>
+        </div>
+
+
+        <div class="stat-card-content">
+          <div class="stat-card-value" id="totalSubjects">0</div>
+          <div class="stat-card-label">Total Subjects</div>
+        </div>
+      </div>
+
+        <div class="stat-card" id="totalStudentsCard">
+            <div class="stat-card-icon success">
+                <i class="fas fa-users"></i>
+            </div>
+            <div class="stat-card-content">
+                <div class="stat-card-value" id="totalStudents">0</div>
+                <div class="stat-card-label">Total Students</div>
+            </div>
+        </div>
+
+        <script>
+            document.addEventListener("DOMContentLoaded", () => {
+                const totalStudentsCard = document.getElementById("totalStudentsCard");
+                if (totalStudentsCard) {
+                    totalStudentsCard.style.cursor = "pointer";
+                    totalStudentsCard.addEventListener("click", () => {
+                        window.location.href = "total_student.html";
+                    });
+                }
+            });
+        </script>
+
+
+        <div id="studentsModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%;
+    background:rgba(0,0,0,0.5); backdrop-filter:blur(4px); justify-content:center; align-items:center; z-index:1000;">
+            <div style="background:white; padding:20px; border-radius:12px; width:80%; max-width:800px; max-height:80%; overflow:auto;">
+                <h2>Enrolled Students</h2>
+                <table border="1" width="100%" style="border-collapse:collapse;">
+                    <thead>
+                    <tr>
+                        <th>Subject</th>
+                        <th>Student Name</th>
+                        <th>Gmail</th>
+                        <th>Section</th>
+                        <th>Date Enrolled</th>
+                    </tr>
+                    </thead>
+                    <tbody id="studentsTableBody"></tbody>
+                </table>
+                <button id="closeStudentsModal" class="btn btn-outline" style="margin-top:10px;">Close</button>
+            </div>
+        </div>
+
+
+        <div class="stat-card">
+        <div class="stat-card-icon warning">
+          <i class="fas fa-clipboard-list"></i>
+        </div>
+        <div class="stat-card-content">
+          <div class="stat-card-value" id="totalQuizzes">0</div>
+          <div class="stat-card-label">Total Quizzes</div>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-card-icon purple">
+          <i class="fas fa-chart-line"></i>
+        </div>
+        <div class="stat-card-content">
+          <div class="stat-card-value" id="avgClassPerformance">0%</div>
+          <div class="stat-card-label">Avg. Performance</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Subjects Section Header -->
+    <div class="section-header">
+        <h2 class="section-title">My Subjects</h2>
+        <div class="search-actions">
+            <input type="text" class="search-input" id="searchInput" placeholder="🔍 Search subjects..." oninput="filterSubjects()" />
+            <button class="create-subject-btn" onclick="window.location.href='subject_creator.html'">
+                <i class="fas fa-plus"></i> Create New Subject
+            </button>
+        </div>
+    </div>
+
+    <div class="subject-grid" id="subjectGrid"></div>
+    <p id="noSubjects" class="no-subjects">Loading subjects...</p>
+</div>
+
+<script>
+    const currentUser = JSON.parse(localStorage.getItem("currentUser"));
+    if (!currentUser || currentUser.actor !== "instructor") {
+        alert("Unauthorized access!");
+        window.location.href = "index.html";
+    }
+
+    const instructor = currentUser.username;
+    // Display instructor name in header
+    document.getElementById("instructorNameHeader").textContent = instructor;
+    
+    const grid = document.getElementById("subjectGrid");
+    const emptyText = document.getElementById("noSubjects");
+    const searchInput = document.getElementById("searchInput");
+    let subjects = [];
+
+    async function loadStatistics() {
+      try {
+        // Add loading state (optional visual feedback)
+        const statsCards = document.querySelectorAll('.stat-card');
+        statsCards.forEach(card => card.style.opacity = '0.7');
+
+        // Fetch real-time statistics from server
+        const statsRes = await fetch(`/api/instructor_statistics/${instructor}`);
+        const statsData = await statsRes.json();
+
+        // Update all statistics with real data
+        const totalSubjects = statsData.totalSubjects || 0;
+        const totalStudents = statsData.totalStudents || 0;
+        const totalQuizzes = statsData.totalQuizzes || 0;
+        const avgPerformance = statsData.avgPerformance || 0;
+
+        // Animate the values
+        animateValue('totalSubjects', 0, totalSubjects, 1000);
+        animateValue('totalStudents', 0, totalStudents, 1000);
+        animateValue('totalQuizzes', 0, totalQuizzes, 1000);
+        animateValue('avgClassPerformance', 0, avgPerformance, 1000, '%');
+
+        // Remove loading state
+        statsCards.forEach(card => card.style.opacity = '1');
+      } catch (err) {
+        console.error('Error loading statistics:', err);
+        // Set default values on error
+        document.getElementById('totalSubjects').textContent = '0';
+        document.getElementById('totalStudents').textContent = '0';
+        document.getElementById('totalQuizzes').textContent = '0';
+        document.getElementById('avgClassPerformance').textContent = '0%';
+        
+        // Remove loading state even on error
+        const statsCards = document.querySelectorAll('.stat-card');
+        statsCards.forEach(card => card.style.opacity = '1');
+      }
+    }
+
+    function animateValue(id, start, end, duration, suffix = '') {
+      const obj = document.getElementById(id);
+      const range = end - start;
+      const increment = range / (duration / 16);
+      let current = start;
+      
+      const timer = setInterval(() => {
+        current += increment;
+        if ((increment > 0 && current >= end) || (increment < 0 && current <= end)) {
+          obj.textContent = Math.round(end) + suffix;
+          clearInterval(timer);
+        } else {
+          obj.textContent = Math.round(current) + suffix;
+        }
+      }, 16);
+    }
+
+    async function fetchSubjects() {
+        try {
+            const res = await fetch(`/api/subjects/${instructor}`);
+            subjects = await res.json();
+            displaySubjects(subjects);
+        } catch (err) {
+            console.error("Error loading subjects:", err);
+            emptyText.textContent = "Failed to load subjects.";
+        }
+    }
+
+    function displaySubjects(list) {
+        if (!list || list.length === 0) {
+            grid.innerHTML = "";
+            emptyText.style.display = "block";
+            emptyText.textContent = "No subjects available yet. Create your first subject to get started!";
+            return;
+        }
+        emptyText.style.display = "none";
+        grid.innerHTML = list
+            .map(
+                (subj) => `
+        <div class="subject-card">
+          <div class="subject-top">
+            <div class="subject-icon"><i class="fas fa-book"></i></div>
+            <div class="subject-info">
+              <h3>${subj.subject_name}</h3>
+              <span class="instructor-badge">
+                <i class="fas fa-chalkboard-teacher"></i>
+                ${subj.instructor}
+              </span>
+            </div>
+          </div>
+          <p class="subject-description">${subj.description || 'No description provided'}</p>
+          <div class="subject-bottom">
+            <button class="btn-view" onclick="viewSubject(${subj.subject_id})">
+              <i class="fas fa-arrow-right"></i> View Details
+            </button>
+          </div>
+        </div>`
+            )
+            .join("");
+    }
+
+    function filterSubjects() {
+        const query = searchInput.value.toLowerCase();
+        const filtered = subjects.filter((s) =>
+            s.subject_name.toLowerCase().includes(query)
+        );
+        displaySubjects(filtered);
+    }
+
+    function viewSubject(id) {
+        // Fetch subject details and set currentSubject, then go to create_quiz
+        (async () => {
+            try {
+                const res = await fetch(`/api/subject/${id}`);
+                if (!res.ok) {
+                    alert('Subject not found');
+                    return;
+                }
+                const subj = await res.json();
+                // store for create_quiz fallback and navigate with params
+                localStorage.setItem('currentSubject', JSON.stringify({ subjectId: subj.subject_id, subjectName: subj.subject_name }));
+                window.location.href = `subjects_dashboard.html?subjectId=${subj.subject_id}&subjectName=${encodeURIComponent(subj.subject_name)}`;
+            } catch (err) {
+                console.error('Error fetching subject:', err);
+                alert('Failed to load subject.');
+            }
+        })();
+    }
+
+    function logout() {
+        localStorage.removeItem("currentUser");
+        window.location.href = "/views/instructor/index.html";
+    }
+
+    function promptSubjectForQuiz() {
+        if (subjects.length === 0) {
+            alert("Please create a subject first before creating a quiz.");
+            return;
+        }
+        
+        // Show a simple selection if there are subjects
+        const subjectNames = subjects.map(s => s.subject_name).join('\n');
+        const selected = prompt(`Select a subject by entering its name:\n\n${subjectNames}`);
+        
+        if (selected) {
+            const subject = subjects.find(s => s.subject_name.toLowerCase() === selected.toLowerCase());
+            if (subject) {
+                window.location.href = `create_quiz.html?subjectId=${subject.subject_id}&subjectName=${encodeURIComponent(subject.subject_name)}`;
+            } else {
+                alert("Subject not found. Please try again.");
+            }
+        }
+    }
+
+    // Initialize dashboard
+    loadStatistics();
+    fetchSubjects();
+
+    // Auto-refresh statistics every 30 seconds
+    setInterval(() => {
+      loadStatistics();
+    }, 30000);
+
+    // Auto-refresh subjects every 60 seconds
+    setInterval(() => {
+      fetchSubjects();
+    }, 60000);
+</script>
+
+<script>
+    // 🧱 Disable browser back/forward arrows permanently while on this page
+    (function() {
+        // Push the current page into history once
+        history.pushState(null, null, location.href);
+
+        // Every time the user tries to go back or forward, stay here
+        window.onpopstate = function() {
+            history.pushState(null, null, location.href);
+        };
+
+        // Optional: also block keyboard navigation (Alt+← / Alt+→)
+        document.addEventListener("keydown", function(e) {
+            if (
+                (e.altKey && (e.key === "ArrowLeft" || e.key === "ArrowRight")) ||
+                (e.key === "Backspace" && e.target === document.body)
+            ) {
+                e.preventDefault();
+            }
+        });
+
+        // Optional: disable refresh shortcuts
+        document.addEventListener("keydown", function(e) {
+            if ((e.key === "F5") || (e.ctrlKey && e.key.toLowerCase() === "r")) {
+                e.preventDefault();
+            }
+        });
+    })();
+</script>
+
+<script>
+    (function() {
+        function lock() {
+            history.pushState(null, null, location.href);
+        }
+        lock();
+        window.onpopstate = lock;
+        setInterval(lock, 100); // repeatedly refresh the history state
+
+        document.addEventListener("keydown", e => {
+            if (
+                (e.altKey && (e.key === "ArrowLeft" || e.key === "ArrowRight")) ||
+                (e.key === "Backspace" && e.target === document.body) ||
+                e.key === "F5" ||
+                (e.ctrlKey && e.key.toLowerCase() === "r")
+            ) e.preventDefault();
+        });
+    })();
+
+
+    document.getElementById("total-students-card").addEventListener("click", async () => {
+        const currentUser = JSON.parse(localStorage.getItem("currentUser"));
+        if (!currentUser || currentUser.actor !== "instructor") return;
+
+        try {
+            const res = await fetch(`/api/instructor/students?instructor=${currentUser.username}`);
+            const data = await res.json();
+
+            if (!data.success) {
+                alert(data.error || "Failed to load students");
+                return;
+            }
+
+            const tbody = document.getElementById("studentsTableBody");
+            tbody.innerHTML = "";
+
+            if (data.students.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;">No students enrolled yet.</td></tr>`;
+            } else {
+                data.students.forEach(s => {
+                    const row = document.createElement("tr");
+                    row.innerHTML = `
+                    <td>${s.subject_name}</td>
+                    <td>${s.student_name}</td>
+                    <td>${s.student_username}</td>
+                    <td>${s.section || '-'}</td>
+                    <td>${new Date(s.enrolled_at).toLocaleDateString()}</td>
+                `;
+                    tbody.appendChild(row);
+                });
+            }
+
+            document.getElementById("studentsModal").style.display = "flex";
+        } catch (err) {
+            console.error(err);
+            alert("Error loading student list");
+        }
+    });
+
+    document.getElementById("closeStudentsModal").addEventListener("click", () => {
+        document.getElementById("studentsModal").style.display = "none";
+    });
+
+
+    document.getElementById("totalStudents").addEventListener("click", () => {
+        window.location.href = "total_student.html";
+    });
+
+
+</script>
+
+</body>
+</html>

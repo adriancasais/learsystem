@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Subject Dashboard - Student Assessment System</title>
+    <link rel="stylesheet" href="../../public/index.css">
+    <link rel="stylesheet" href="../../public/logout.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-600: #2563eb;
+            --primary-700: #1d4ed8;
+            --secondary-600: #64748b;
+            --success-600: #059669;
+            --warning-600: #d97706;
+            --neutral-50: #f9fafb;
+            --neutral-100: #f3f4f6;
+            --neutral-200: #e5e7eb;
+            --neutral-600: #6b7280;
+            --neutral-700: #374151;
+            --neutral-800: #1f2937;
+            --neutral-900: #111827;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+            --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1);
+        }
+
+        body {
+            background: #f8fafc;
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+        }
+
+        .navbar {
+            background: white;
+            box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1);
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .nav-brand {
+            color: var(--neutral-900);
+            font-weight: 700;
+        }
+
+        .nav-brand i {
+            color: var(--primary-600);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .btn-back {
+            background: var(--neutral-100);
+            color: var(--neutral-700);
+            border: 1px solid var(--neutral-200);
+            padding: 0.625rem 1.25rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-back:hover {
+            background: white;
+            border-color: var(--neutral-300);
+            transform: translateY(-1px);
+        }
+
+        .logout-btn {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 0.625rem 1.25rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logout-btn:hover {
+            background: #dc2626;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+        }
+    </style>
+</head>
+<body>
+<nav class="navbar">
+    <div class="nav-brand">
+        <i class="fas fa-graduation-cap"></i>
+        <span>Student Assessment System</span>
+    </div>
+    <div class="nav-links" id="navLinks">
+        <button class="btn-back" onclick="window.location.href='instructor_home.html'">
+            <i class="fas fa-arrow-left"></i> Back to Dasboard
+        </button>
+        <button class="logout-btn" onclick="openLogoutDialog()">
+            <i class="fas fa-sign-out-alt"></i> Logout
+        </button>
+    </div>
+</nav>
+
+<!-- Logout Dialog -->
+<div id="logoutDialog" class="logout-dialog">
+    <div class="dialog-content">
+        <h2><i class="fas fa-exclamation-triangle"></i> Logout Confirmation</h2>
+        <p>Are you sure you want to logout?</p>
+        <div class="dialog-buttons">
+            <button onclick="confirmLogout()" style="background: #ef4444; color: white;">Yes, Logout</button>
+            <button onclick="closeLogoutDialog()" style="background: #475569; color: white;">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    function openLogoutDialog() {
+        document.getElementById('logoutDialog').style.display = 'flex';
+    }
+    function closeLogoutDialog() {
+        document.getElementById('logoutDialog').style.display = 'none';
+    }
+    function confirmLogout() {
+        localStorage.removeItem('currentUser');
+        window.location.href = 'index.html';
+    }
+</script>
+
+<style>
+    .main-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 2rem;
+    }
+
+    .page-header {
+        background: white;
+        padding: 2rem;
+        border-radius: 0.75rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1);
+        border: 1px solid #e2e8f0;
+    }
+
+    .page-header-content {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1.5rem;
+    }
+
+    .page-title-section {
+        flex: 1;
+        min-width: 250px;
+    }
+
+    .page-title {
+        font-size: 2rem;
+        font-weight: 800;
+        color: var(--neutral-900);
+        margin: 0 0 0.5rem 0;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .page-title i {
+        color: var(--primary-600);
+    }
+
+    .page-subtitle {
+        color: var(--neutral-600);
+        font-size: 1rem;
+        margin: 0;
+    }
+
+    .page-subtitle span {
+        font-weight: 600;
+        color: var(--primary-600);
+    }
+
+    .section-filter-container {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        background: var(--neutral-50);
+        padding: 0.75rem 1.25rem;
+        border-radius: 0.75rem;
+        border: 1px solid var(--neutral-200);
+    }
+
+    .section-filter-container label {
+        font-weight: 600;
+        color: var(--neutral-700);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin: 0;
+        white-space: nowrap;
+    }
+
+    .section-filter-container label i {
+        color: var(--primary-600);
+    }
+
+    .section-filter-container select {
+        padding: 0.5rem 2.5rem 0.5rem 1rem;
+        border: 1px solid var(--neutral-300);
+        border-radius: 0.5rem;
+        font-size: 0.95rem;
+        font-weight: 500;
+        background: white;
+        color: var(--neutral-700);
+        cursor: pointer;
+        transition: all 0.2s;
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%236b7280'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 0.5rem center;
+        background-size: 1.25rem;
+    }
+
+    .section-filter-container select:focus {
+        outline: none;
+        border-color: var(--primary-600);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .modern-stat-card {
+        background: white;
+        border-radius: 0.75rem;
+        padding: 1.75rem;
+        box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1);
+        border: 1px solid #e2e8f0;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .modern-stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: var(--primary-600);
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 0.3s ease;
+    }
+
+    .modern-stat-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+        border-color: var(--primary-600);
+    }
+
+    .modern-stat-card:hover::before {
+        transform: scaleX(1);
+    }
+
+    .stat-content {
+        display: flex;
+        align-items: center;
+        gap: 1.25rem;
+    }
+
+    .stat-icon-wrapper {
+        width: 64px;
+        height: 64px;
+        border-radius: 0.75rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.75rem;
+        color: var(--primary-600);
+        flex-shrink: 0;
+        background: #eff6ff;
+    }
+
+    .stat-icon-wrapper.quiz {
+        background: #eff6ff;
+        color: var(--primary-600);
+    }
+
+    .stat-icon-wrapper.attempts {
+        background: #f1f5f9;
+        color: var(--secondary-600);
+    }
+
+    .stat-icon-wrapper.score {
+        background: #f0fdf4;
+        color: var(--success-600);
+    }
+
+    .stat-info {
+        flex: 1;
+    }
+
+    .stat-label {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--neutral-600);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin: 0 0 0.5rem 0;
+    }
+
+    .stat-value {
+        font-size: 2rem;
+        font-weight: 800;
+        color: var(--neutral-900);
+        margin: 0;
+        line-height: 1;
+    }
+
+    .content-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+        margin-bottom: 2rem;
+    }
+
+    .content-card {
+        background: white;
+        border-radius: 0.75rem;
+        padding: 2rem;
+        box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1);
+        border: 1px solid #e2e8f0;
+    }
+
+    .card-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 1.5rem;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid var(--neutral-100);
+    }
+
+    .card-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--neutral-900);
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .card-title i {
+        color: var(--primary-600);
+    }
+
+    .quiz-items-container {
+        max-height: 400px;
+        overflow-y: auto;
+        margin-bottom: 1.5rem;
+        padding-right: 0.5rem;
+    }
+
+    .quiz-items-container::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    .quiz-items-container::-webkit-scrollbar-track {
+        background: var(--neutral-100);
+        border-radius: 10px;
+    }
+
+    .quiz-items-container::-webkit-scrollbar-thumb {
+        background: var(--neutral-300);
+        border-radius: 10px;
+    }
+
+    .quiz-items-container::-webkit-scrollbar-thumb:hover {
+        background: var(--neutral-400);
+    }
+
+    .quiz-item-modern {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 0.5rem;
+        padding: 1.25rem;
+        margin-bottom: 1rem;
+        transition: all 0.2s;
+    }
+
+    .quiz-item-modern:hover {
+        background: white;
+        border-color: var(--primary-600);
+        box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1);
+        transform: translateX(2px);
+    }
+
+    .quiz-item-modern h3 {
+        font-size: 1.125rem;
+        font-weight: 700;
+        color: var(--neutral-900);
+        margin: 0 0 0.5rem 0;
+    }
+
+    .quiz-code {
+        display: inline-block;
+        padding: 0.25rem 0.75rem;
+        background: var(--primary-600);
+        color: white;
+        border-radius: 0.375rem;
+        font-size: 0.8rem;
+        font-weight: 600;
+        font-family: 'Courier New', monospace;
+        letter-spacing: 0.05em;
+        margin-bottom: 1rem;
+    }
+
+    .quiz-actions {
+        display: flex;
+        gap: 0.75rem;
+    }
+
+    .btn-edit {
+        background: var(--neutral-100);
+        color: var(--neutral-700);
+        border: 1px solid var(--neutral-300);
+        padding: 0.5rem 1rem;
+        border-radius: 0.5rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.9rem;
+    }
+
+    .btn-edit:hover {
+        background: white;
+        border-color: var(--primary-600);
+        color: var(--primary-600);
+        transform: translateY(-1px);
+        box-shadow: var(--shadow-sm);
+    }
+
+    .btn-create {
+        background: var(--primary-600);
+        color: white;
+        border: none;
+        padding: 0.875rem 1.5rem;
+        border-radius: 0.5rem;
+        font-weight: 600;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        width: 100%;
+        box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+    }
+
+    .btn-create:hover {
+        background: var(--primary-700);
+        transform: translateY(-1px);
+        box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+    }
+
+    .btn-view-all {
+        background: white;
+        color: var(--primary-600);
+        border: 2px solid var(--primary-600);
+        padding: 0.875rem 1.5rem;
+        border-radius: 0.5rem;
+        font-weight: 600;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        width: 100%;
+    }
+
+    .btn-view-all:hover {
+        background: var(--primary-600);
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-lg);
+    }
+
+    .activity-item-modern {
+        background: #f8fafc;
+        border-left: 3px solid var(--primary-600);
+        border-radius: 0.375rem;
+        padding: 1rem;
+        margin-bottom: 1rem;
+        transition: all 0.2s;
+    }
+
+    .activity-item-modern:hover {
+        background: white;
+        box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+        transform: translateX(2px);
+    }
+
+    .activity-item-modern p {
+        margin: 0.5rem 0;
+        color: var(--neutral-700);
+        font-size: 0.95rem;
+    }
+
+    .activity-item-modern strong {
+        color: var(--neutral-900);
+        font-weight: 600;
+    }
+
+    .activity-score {
+        display: inline-block;
+        padding: 0.25rem 0.75rem;
+        background: var(--primary-600);
+        color: white;
+        border-radius: 0.375rem;
+        font-weight: 700;
+        font-size: 0.9rem;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 3rem 1rem;
+        color: var(--neutral-500);
+    }
+
+    .empty-state i {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+        opacity: 0.3;
+    }
+
+    .empty-state p {
+        margin: 0;
+        font-size: 1rem;
+    }
+
+    @media (max-width: 968px) {
+        .content-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .page-header-content {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .section-filter-container {
+            width: 100%;
+            justify-content: space-between;
+        }
+
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 640px) {
+        .main-container {
+            padding: 1rem;
+        }
+
+        .page-title {
+            font-size: 1.5rem;
+        }
+
+        .stat-icon-wrapper {
+            width: 56px;
+            height: 56px;
+            font-size: 1.5rem;
+        }
+
+        .stat-value {
+            font-size: 1.75rem;
+        }
+    }
+</style>
+
+<div class="main-container">
+    <div class="page-header">
+        <div class="page-header-content">
+            <div class="page-title-section">
+                <h1 class="page-title">
+                    <i class="fas fa-book-open"></i>
+                    <span id="subjectTitle">Subject Dashboard</span>
+                </h1>
+                <p class="page-subtitle">Welcome, <span id="instructorName">Instructor</span>!</p>
+            </div>
+            <div class="section-filter-container">
+                <label for="sectionFilter">
+                    <i class="fas fa-filter"></i>
+                    Section
+                </label>
+                <select id="sectionFilter">
+                    <option value="all">All Sections</option>
+                    <option value="BSCS-1A">BSCS-1A</option>
+                    <option value="BSCS-1B">BSCS-1B</option>
+                    <option value="BSCS-1C">BSCS-1C</option>
+                    <option value="BSCS-1D">BSCS-1D</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <div class="stats-grid">
+        <div class="modern-stat-card">
+            <div class="stat-content">
+                <div class="stat-icon-wrapper quiz">
+                    <i class="fas fa-clipboard-list"></i>
+                </div>
+                <div class="stat-info">
+                    <p class="stat-label">Total Quizzes</p>
+                    <p class="stat-value" id="totalQuizCount">0</p>
+                </div>
+            </div>
+        </div>
+        <div class="modern-stat-card">
+            <div class="stat-content">
+                <div class="stat-icon-wrapper attempts">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="stat-info">
+                    <p class="stat-label">Total Attempts</p>
+                    <p class="stat-value" id="totalAttempts">0</p>
+                </div>
+            </div>
+        </div>
+        <div class="modern-stat-card">
+            <div class="stat-content">
+                <div class="stat-icon-wrapper score">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <div class="stat-info">
+                    <p class="stat-label">Average Score</p>
+                    <p class="stat-value" id="overallAverage">0%</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="content-grid">
+        <div class="content-card">
+            <div class="card-header">
+                <h2 class="card-title">
+                    <i class="fas fa-clipboard-question"></i>
+                    Your Quizzes
+                </h2>
+            </div>
+            <div class="quiz-items-container" id="instructorQuizzes"></div>
+            <button class="btn-create" onclick="createNewQuiz()">
+                <i class="fas fa-plus-circle"></i>
+                Create New Quiz
+            </button>
+        </div>
+
+        <div class="content-card">
+            <div class="card-header">
+                <h2 class="card-title">
+                    <i class="fas fa-clock-rotate-left"></i>
+                    Recent Activity
+                </h2>
+            </div>
+            <div class="quiz-items-container" id="recentActivity"></div>
+            <button class="btn-view-all" onclick="location.href='recent_activity.html'">
+                <i class="fas fa-arrow-right"></i>
+                View All Results
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", async () => {
+        const user = JSON.parse(localStorage.getItem("currentUser"));
+        if (!user || user.actor !== "instructor") {
+            alert("Access denied. Instructors only.");
+            localStorage.removeItem("currentUser");
+            window.location.href = "../../index.html";
+            return;
+        }
+
+        document.getElementById("instructorName").textContent = user.username;
+        await loadInstructorDashboard(user.username);
+    });
+
+    async function loadInstructorDashboard(instructorName, selectedSection = "all") {
+        try {
+            const urlParams = new URLSearchParams(window.location.search);
+            const subjectName = urlParams.get('subjectName');
+            if (!subjectName) {
+                alert('No subject selected. Redirecting to home.');
+                window.location.href = 'instructor_home.html';
+                return;
+            }
+
+            document.getElementById('subjectTitle').textContent = subjectName;
+
+            const quizRes = await fetch(`/api/quiz/${instructorName}`);
+            const allQuizzes = await quizRes.json();
+
+            const uniqueQuizzes = Array.from(
+                new Map(
+                    allQuizzes
+                        .filter(q => q.subject && q.subject.toLowerCase() === subjectName.toLowerCase())
+                        .map(q => [q.quiz_code, q])
+                ).values()
+            );
+
+            const activityRes = await fetch(`/api/recent_activity?instructor=${instructorName}`);
+            let allRecent = await activityRes.json();
+
+            // Filter by subject and section
+            allRecent = allRecent.filter(r =>
+                uniqueQuizzes.some(q => q.quiz_title === r.quiz_title)
+            );
+
+            if (selectedSection !== "all") {
+                allRecent = allRecent.filter(r => r.section === selectedSection);
+            }
+
+            document.getElementById("totalQuizCount").textContent = uniqueQuizzes.length;
+            document.getElementById("totalAttempts").textContent = allRecent.length;
+
+            if (allRecent.length > 0) {
+                const validScores = allRecent.map(r => parseFloat(r.average)).filter(s => !isNaN(s) && s >= 0);
+                const scaledScores = validScores.map(s => (s <= 1 ? s * 100 : s));
+                const avgScore = scaledScores.reduce((a, b) => a + b, 0) / scaledScores.length;
+                document.getElementById("overallAverage").textContent = `${avgScore.toFixed(1)}%`;
+            } else {
+                document.getElementById("overallAverage").textContent = "0%";
+            }
+
+            const quizContainer = document.getElementById("instructorQuizzes");
+            quizContainer.innerHTML = "";
+
+            if (uniqueQuizzes.length === 0) {
+                quizContainer.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-clipboard-question"></i>
+                        <p>No quizzes created yet.</p>
+                    </div>
+                `;
+            } else {
+                uniqueQuizzes.forEach(q => {
+                    const div = document.createElement("div");
+                    div.className = "quiz-item-modern";
+                    div.innerHTML = `
+                        <h3>${q.quiz_title}</h3>
+                        <div class="quiz-code">CODE: ${q.quiz_code}</div>
+                        <div class="quiz-actions">
+                            <button class="btn-edit" onclick="editQuiz('${q.quiz_code}')">
+                                <i class="fas fa-edit"></i> Edit Quiz
+                            </button>
+                        </div>
+                    `;
+                    quizContainer.appendChild(div);
+                });
+            }
+
+            // ✅ Recent Activity (with correct %)
+            const recentContainer = document.getElementById("recentActivity");
+            recentContainer.innerHTML = "";
+
+            if (allRecent.length === 0) {
+                recentContainer.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-clock-rotate-left"></i>
+                        <p>No recent activity found.</p>
+                    </div>
+                `;
+            } else {
+                allRecent.slice(0, 5).forEach(r => {
+                    let scoreValue = parseFloat(r.average);
+                    if (isNaN(scoreValue)) scoreValue = 0;
+                    // convert decimal to full %
+                    if (scoreValue <= 1) scoreValue = scoreValue * 100;
+                    const formattedScore = `${Math.round(scoreValue)}%`;
+
+                    const div = document.createElement("div");
+                    div.className = "activity-item-modern";
+                    div.innerHTML = `
+                        <p><strong>Student:</strong> ${r.student}</p>
+                        <p><strong>Quiz:</strong> ${r.quiz_title}</p>
+                        <p><strong>Score:</strong> <span class="activity-score">${formattedScore}</span></p>
+                    `;
+                    recentContainer.appendChild(div);
+                });
+            }
+
+        } catch (err) {
+            console.error("Error loading dashboard:", err);
+        }
+    }
+
+
+    function logoutUser() {
+        window.location.href = "instructor_home.html";
+    }
+
+    function viewResults(quizTitle) {
+        window.location.href = `quiz_results.html?title=${encodeURIComponent(quizTitle)}`;
+    }
+
+    function editQuiz(quizCode) {
+        window.location.href = `./edit_quiz.html?code=${quizCode}`;
+    }
+
+    function createNewQuiz() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const subjectId = urlParams.get('subjectId');
+        const subjectName = urlParams.get('subjectName');
+        
+        if (subjectId && subjectName) {
+            window.location.href = `create_quiz.html?subjectId=${subjectId}&subjectName=${encodeURIComponent(subjectName)}`;
+        } else {
+            alert('Subject information missing. Please try again.');
+        }
+    }
+
+    document.getElementById("sectionFilter").addEventListener("change", async (e) => {
+        const selectedSection = e.target.value;
+        await loadInstructorDashboard(JSON.parse(localStorage.getItem("currentUser")).username, selectedSection);
+    });
+</script>
+</body>
+</html>

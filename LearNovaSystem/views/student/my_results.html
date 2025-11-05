@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Results - Student Assessment System</title>
+    <link rel="stylesheet" href="../../public/modern-theme.css">
+    <link rel="stylesheet" href="../../public/dashboard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="../../public/darkmode.js"></script>
+    <style>
+        body {
+            background: #f8fafc;
+            min-height: 100vh;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .navbar {
+            background: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1);
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        .nav-brand i {
+            color: #2563eb;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logout-btn {
+            background: #ef4444;
+            border: none;
+            color: white;
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logout-btn:hover {
+            background: #dc2626;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .page-header {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .page-title {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .page-title h1 {
+            font-size: 2rem;
+            color: #1e293b;
+            margin: 0;
+            font-weight: 700;
+        }
+
+        .page-title i {
+            font-size: 2rem;
+            color: #3b82f6;
+        }
+
+        .btn-back {
+            background: #475569;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-back:hover {
+            background: #334155;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(71, 85, 105, 0.3);
+        }
+
+        .results-container {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .results-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+        .results-table thead {
+            background: #2563eb;
+        }
+
+        .results-table thead th {
+            padding: 1rem;
+            text-align: left;
+            color: white;
+            font-weight: 600;
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .results-table thead th:first-child {
+            border-top-left-radius: 12px;
+        }
+
+        .results-table thead th:last-child {
+            border-top-right-radius: 12px;
+        }
+
+        .results-table tbody tr {
+            border-bottom: 1px solid #e2e8f0;
+            transition: all 0.2s ease;
+        }
+
+        .results-table tbody tr:hover {
+            background: #f8fafc;
+            transform: scale(1.01);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .results-table tbody tr:last-child {
+            border-bottom: none;
+        }
+
+        .results-table tbody td {
+            padding: 1.25rem 1rem;
+            color: #475569;
+            font-size: 0.95rem;
+        }
+
+        .quiz-title {
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        .subject-badge {
+            background: #dbeafe;
+            color: #1e40af;
+            padding: 0.375rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            display: inline-block;
+        }
+
+        .score-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            display: inline-block;
+        }
+
+        .score-excellent {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .score-good {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .score-average {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .score-poor {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: #64748b;
+        }
+
+        .no-results i {
+            font-size: 4rem;
+            color: #cbd5e1;
+            margin-bottom: 1rem;
+        }
+
+        .no-results h3 {
+            font-size: 1.5rem;
+            color: #475569;
+            margin-bottom: 0.5rem;
+        }
+
+        .no-results p {
+            font-size: 1rem;
+            color: #64748b;
+        }
+
+        .logout-dialog {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            backdrop-filter: blur(4px);
+        }
+
+        .dialog-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 16px;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .dialog-content h2 {
+            margin-bottom: 1rem;
+            color: #1e293b;
+        }
+
+        .dialog-content h2 i {
+            color: #f59e0b;
+            margin-right: 0.5rem;
+        }
+
+        .dialog-buttons {
+            margin-top: 1.5rem;
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+        }
+
+        .dialog-buttons button {
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .dialog-buttons button:hover {
+            transform: translateY(-2px);
+        }
+
+        @media (max-width: 768px) {
+            .page-header {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+
+            .results-table {
+                font-size: 0.875rem;
+            }
+
+            .results-table thead th,
+            .results-table tbody td {
+                padding: 0.75rem 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="nav-brand">
+        <i class="fas fa-graduation-cap"></i>
+        <span>Student System</span>
+    </div>
+    <div class="nav-links">
+        <button class="logout-btn" onclick="openLogoutDialog()">
+            <i class="fas fa-sign-out-alt"></i> Logout
+        </button>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="page-header">
+        <div class="page-title">
+            <i class="fas fa-chart-line"></i>
+            <h1>My Quiz Results</h1>
+        </div>
+        <a href="student_home.html" class="btn-back">
+            <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+
+    <div class="results-container">
+        <table class="results-table" id="resultsTable">
+            <thead>
+            <tr>
+                <th>Quiz Title</th>
+                <th>Subject</th>
+                <th>Score</th>
+                <th>Percentage</th>
+                <th>Date</th>
+                <th>Time</th>
+            </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+
+        <div class="no-results" id="noResults" style="display: none;">
+            <i class="fas fa-clipboard-list"></i>
+            <h3>No Results Yet</h3>
+            <p>You haven't taken any quizzes yet. Start taking quizzes to see your results here!</p>
+        </div>
+    </div>
+</div>
+
+<!-- Logout Dialog -->
+<div id="logoutDialog" class="logout-dialog">
+    <div class="dialog-content">
+        <h2><i class="fas fa-exclamation-triangle"></i> Logout Confirmation</h2>
+        <p>Are you sure you want to logout?</p>
+        <div class="dialog-buttons">
+            <button onclick="confirmLogout()" style="background: #ef4444; color: white;">Yes, Logout</button>
+            <button onclick="closeLogoutDialog()" style="background: #475569; color: white;">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', async () => {
+        const tableBody = document.querySelector('#resultsTable tbody');
+        const noResults = document.getElementById('noResults');
+        const resultsTable = document.getElementById('resultsTable');
+        const user = JSON.parse(localStorage.getItem('currentUser'));
+
+        if (!user || !user.username) {
+            alert("You must log in first.");
+            window.location.href = "/";
+            return;
+        }
+
+        try {
+            const res = await fetch(`/api/get_results/${encodeURIComponent(user.username)}`);
+            const data = await res.json();
+
+            if (!Array.isArray(data) || data.length === 0) {
+                resultsTable.style.display = 'none';
+                noResults.style.display = 'block';
+                return;
+            }
+
+            // Sort by date and time (most recent first)
+            data.sort((a, b) => {
+                const dateA = new Date(`${a.dateTake} ${a.timeTake}`);
+                const dateB = new Date(`${b.dateTake} ${b.timeTake}`);
+                return dateB - dateA;
+            });
+
+            data.forEach(r => {
+                const totalQuestions = r.totalItems || r.average || 1; // fallback
+                const percentage = Math.round((r.score / totalQuestions) * 100);
+
+                const scoreClass = percentage >= 90 ? 'score-excellent' :
+                    percentage >= 75 ? 'score-good' :
+                        percentage >= 50 ? 'score-average' : 'score-poor';
+
+                // Format date safely with error handling
+                let formattedDate = 'N/A';
+                if (r.dateTake) {
+                    try {
+                        const date = new Date(r.dateTake);
+                        if (!isNaN(date.getTime())) {
+                            formattedDate = date.toLocaleDateString('en-US', {
+                                month: 'short',
+                                day: 'numeric',
+                                year: 'numeric'
+                            });
+                        } else {
+                            formattedDate = r.dateTake;
+                        }
+                    } catch (e) {
+                        formattedDate = r.dateTake || 'N/A';
+                    }
+                }
+
+                const row = `
+                <tr>
+                    <td class="quiz-title">${escapeHtml(r.quiz_title)}</td>
+                    <td><span class="subject-badge">${escapeHtml(r.subject || 'N/A')}</span></td>
+                    <td>${r.score} / ${r.average}</td>
+                    <td><span class="score-badge ${scoreClass}">${percentage}%</span></td>
+                    <td>${formattedDate}</td>
+                    <td>${r.timeTake || 'N/A'}</td>
+                </tr>`;
+                tableBody.insertAdjacentHTML('beforeend', row);
+            });
+        } catch (err) {
+            console.error("Error loading results:", err);
+            resultsTable.style.display = 'none';
+            noResults.style.display = 'block';
+        }
+    });
+
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    function openLogoutDialog() {
+        document.getElementById('logoutDialog').style.display = 'flex';
+    }
+
+    function closeLogoutDialog() {
+        document.getElementById('logoutDialog').style.display = 'none';
+    }
+
+    function confirmLogout() {
+        localStorage.removeItem('currentUser');
+        window.location.href = '/';
+    }
+</script>
+
+<script>
+    // 🧱 Disable browser back/forward arrows permanently while on this page
+    (function() {
+        // Push the current page into history once
+        history.pushState(null, null, location.href);
+
+        // Every time the user tries to go back or forward, stay here
+        window.onpopstate = function() {
+            history.pushState(null, null, location.href);
+        };
+
+        // Optional: also block keyboard navigation (Alt+← / Alt+→)
+        document.addEventListener("keydown", function(e) {
+            if (
+                (e.altKey && (e.key === "ArrowLeft" || e.key === "ArrowRight")) ||
+                (e.key === "Backspace" && e.target === document.body)
+            ) {
+                e.preventDefault();
+            }
+        });
+
+        // Optional: disable refresh shortcuts
+        document.addEventListener("keydown", function(e) {
+            if ((e.key === "F5") || (e.ctrlKey && e.key.toLowerCase() === "r")) {
+                e.preventDefault();
+            }
+        });
+    })();
+</script>
+
+
+
+</body>
+</html>
